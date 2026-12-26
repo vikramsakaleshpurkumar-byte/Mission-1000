@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mission 1000 — Interactive Self-Paced Learning Module</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --saffron: #FF9933;
+      --saffron-hover: #E07B00;
+      --saffron-text: #9E4F00; /* WCAG AA >= 5.3:1 on #FFFAF3 and #FFFFFF */
+      --saffron-soft: #FFF1DF;
+      --ink: #1F2328;
+      --ink-muted: #525B66;
+      --paper: #FFFAF3;
+      --card: #FFFFFF;
+      --border: #E8DEC8;
+      --border-strong: #D6C7AA;
+      --green: #138808;
+      --green-soft: #EAF7EA;
+      --navy: #000080;
+      --navy-soft: #EEF0FF;
+      --yellow-bg: #FEF7DC;
+      --yellow-text: #8A5A00;
+      --orange-bg: #FFEDE0;
+      --orange-text: #B54708;
+      --red: #B42318;
+      --red-soft: #FDECEB;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 10px rgba(31, 35, 40, 0.06);
+      --shadow-lg: 0 12px 32px rgba(31, 35, 40, 0.14);
+      --sidebar-w: 286px;
+      --header-h: 64px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.62;
+      font-size: 15.5px;
+    }
+    h1, h2, h3, .serif {
+      font-family: 'Source Serif 4', Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+    code, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.9em;
+    }
+    a { color: var(--navy); }
+    button { font-family: inherit; cursor: pointer; }
+    :focus-visible {
+      outline: 3px solid var(--saffron);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute; left: -999px; top: 8px; z-index: 2000;
+      background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 6px;
+      text-decoration: none; font-weight: 600;
+    }
+    .skip-link:focus { left: 12px; }
+
+    /* ===== TOP HEADER ===== */
+    header.topbar {
+      position: sticky; top: 0; z-index: 900;
+      height: var(--header-h);
+      background: var(--card);
+      border-bottom: 2px solid var(--saffron);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; gap: 12px;
+      box-shadow: 0 1px 6px rgba(31,35,40,0.05);
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .menu-btn {
+      display: none; background: var(--saffron-soft); border: 1px solid var(--border-strong);
+      color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 18px; line-height: 1;
+    }
+    .wordmark {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-weight: 700; font-size: 20px; color: var(--saffron-text);
+      white-space: nowrap;
+    }
+    .wordmark span {
+      background: var(--saffron); color: #1F2328;
+      padding: 2px 8px; border-radius: 6px; margin-left: 6px;
+      font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
+      vertical-align: middle;
+    }
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+    .depth-toggle {
+      display: inline-flex; background: var(--paper);
+      border: 1px solid var(--border-strong); border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .depth-btn {
+      border: none; background: transparent; color: var(--ink-muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .depth-btn[aria-pressed="true"] {
+      background: var(--ink); color: #FFFFFF;
+    }
+    .mastery-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--green-soft); color: var(--green);
+      border: 1px solid #B5DFB2; border-radius: 999px;
+      padding: 5px 12px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    }
+
+    /* ===== SHELL LAYOUT ===== */
+    .app-shell {
+      display: flex; min-height: calc(100vh - var(--header-h));
+    }
+    aside#sidebar-drawer {
+      width: var(--sidebar-w); flex-shrink: 0;
+      background: var(--card); border-right: 1px solid var(--border);
+      padding: 16px 14px 28px;
+      position: sticky; top: var(--header-h);
+      height: calc(100vh - var(--header-h)); overflow-y: auto;
+    }
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(31,35,40,0.45); z-index: 950;
+    }
+    .drawer-close {
+      display: none; width: 100%; margin-bottom: 10px; padding: 8px;
+      border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--paper); font-weight: 600; color: var(--ink);
+    }
+    .nav-section-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--ink-muted); font-weight: 700; margin: 14px 8px 6px;
+    }
+    .nav-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; text-align: left; display: flex; align-items: center; gap: 9px;
+      padding: 9px 11px; border-radius: 9px; border: 1px solid transparent;
+      background: transparent; color: var(--ink); font-size: 13.5px; font-weight: 500;
+      transition: background 0.14s;
+    }
+    .nav-btn:hover { background: var(--paper); }
+    .nav-btn.active {
+      background: var(--saffron-soft); border-color: var(--saffron);
+      color: var(--ink); font-weight: 700;
+    }
+    .unit-road-btn {
+      width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 7px 10px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--ink); font-size: 12.5px;
+    }
+    .unit-road-btn:hover { background: var(--paper); }
+    .unit-road-btn.active { background: var(--saffron-soft); border-color: var(--saffron); font-weight: 700; }
+    .unit-status-badge {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .st-mastered { background: var(--green-soft); color: var(--green); }
+    .st-remediate { background: var(--red-soft); color: var(--red); }
+    .st-priority { background: var(--yellow-bg); color: var(--yellow-text); }
+    .st-progress { background: var(--navy-soft); color: var(--navy); }
+    .st-new { background: #F1ECE2; color: var(--ink-muted); }
+
+    /* ===== MAIN CONTENT ===== */
+    main#main-content {
+      flex: 1; min-width: 0;
+      padding: 24px 28px 80px;
+      max-width: 1080px; margin: 0 auto;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px; margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF6E8 100%);
+      border: 1px solid var(--saffron); border-left: 6px solid var(--saffron);
+    }
+    .hero-title { margin: 4px 0 8px; font-size: 28px; line-height: 1.2; color: var(--ink); }
+    .subtitle { color: var(--ink-muted); margin: 0 0 12px; font-size: 15px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--paper); border: 1px solid var(--border-strong); color: var(--ink);
+    }
+    .pill.saffron { background: var(--saffron-soft); border-color: var(--saffron); color: var(--saffron-text); }
+    .pill.green { background: var(--green-soft); border-color: #B5DFB2; color: var(--green); }
+    .pill.navy { background: var(--navy-soft); border-color: #C7CEFF; color: var(--navy); }
+    .pill.red { background: var(--red-soft); border-color: #F5B8B3; color: var(--red); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 16px; border-radius: 9px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--card); color: var(--ink);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--paper); border-color: var(--ink-muted); }
+    .btn-primary {
+      background: var(--saffron); border-color: var(--saffron-hover); color: #1F2328; font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--saffron-hover); color: #FFFFFF; }
+    .btn-dark { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    .btn-dark:hover { background: #363C44; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+
+    /* Grids & Callouts */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .stat-box {
+      background: var(--paper); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .stat-val { font-size: 24px; font-weight: 700; color: var(--ink); line-height: 1.15; }
+    .stat-lbl { font-size: 12px; color: var(--ink-muted); font-weight: 600; margin-top: 3px; }
+
+    .callout {
+      border-radius: 10px; padding: 14px 16px; margin: 14px 0;
+      border: 1px solid var(--border); border-left-width: 5px;
+    }
+    .callout-pearl { background: #F0FAF0; border-color: #BFE6BE; border-left-color: var(--green); }
+    .callout-pitfall { background: var(--red-soft); border-color: #F5C2BD; border-left-color: var(--red); }
+    .callout-evidence { background: var(--navy-soft); border-color: #C7CEFF; border-left-color: var(--navy); }
+    .callout-hook { background: #FFF8EC; border-color: #F2D7A8; border-left-color: var(--saffron); }
+    .callout-remediate { background: #FFF5E6; border-color: var(--saffron); border-left-color: var(--red); }
+    .callout-title { font-weight: 700; margin-bottom: 4px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 12px 0; border-radius: 9px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.8px; background: var(--card); }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--paper); font-weight: 700; color: var(--ink); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Depth Banners */
+    .depth-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    }
+    .d-1 { background: var(--saffron-soft); color: var(--saffron-text); }
+    .d-2 { background: var(--green-soft); color: var(--green); }
+    .d-3 { background: var(--navy-soft); color: var(--navy); }
+
+    /* Figures & Active Observation */
+    .figure-card {
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      overflow: hidden; background: var(--paper); margin: 14px 0;
+    }
+    .figure-img-wrap {
+      background: #FFFFFF; padding: 12px; text-align: center; cursor: zoom-in;
+      border-bottom: 1px solid var(--border);
+    }
+    .figure-img-wrap img {
+      max-width: 100%; max-height: 460px; height: auto; border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .figure-body { padding: 14px 16px; }
+    .figure-caption { font-size: 13px; color: var(--ink-muted); font-weight: 600; margin-bottom: 8px; }
+
+    /* MCQs & Remediation */
+    .mcq-card {
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 16px 18px; margin-bottom: 14px; background: var(--card);
+    }
+    .mcq-stem { font-weight: 600; font-size: 15px; margin: 6px 0 12px; }
+    .opt-list { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      width: 100%; text-align: left; display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 13px; border-radius: 9px; border: 1.5px solid var(--border-strong);
+      background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.45;
+      transition: all 0.14s;
+    }
+    .opt-btn:hover { border-color: var(--saffron-hover); background: var(--saffron-soft); }
+    .opt-btn.selected { border-color: var(--navy); background: var(--navy-soft); font-weight: 600; }
+    .opt-btn.correct { border-color: var(--green); background: var(--green-soft); color: #0B5505; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+    .opt-letter {
+      flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px;
+      background: var(--card); border: 1px solid var(--border-strong);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12.5px;
+    }
+    .conf-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+      font-size: 12.5px; color: var(--ink-muted);
+    }
+    .conf-chip {
+      border: 1px solid var(--border-strong); background: var(--paper);
+      color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600;
+    }
+    .conf-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .rationale-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 8px;
+      background: var(--paper); border: 1px solid var(--border); font-size: 13.5px;
+    }
+    .rationale-item { margin: 5px 0; }
+    .hc-alert {
+      margin-top: 8px; padding: 8px 12px; border-radius: 8px;
+      background: var(--red-soft); border: 1px solid var(--red); color: var(--red);
+      font-size: 12.5px; font-weight: 700;
+    }
+
+    /* Sub-tabs */
+    .subtabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .subtab-btn {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--card); color: var(--ink); font-size: 13.5px; font-weight: 600;
+    }
+    .subtab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* Escalation Simulator */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1.5px solid var(--border-strong); background: #fff;
+      font-family: inherit; font-size: 14px; color: var(--ink);
+    }
+    .triage-banner {
+      border-radius: 12px; padding: 18px 20px; margin-top: 16px; border: 2px solid;
+    }
+    .tl-GREEN { background: var(--green-soft); border-color: var(--green); }
+    .tl-YELLOW { background: var(--yellow-bg); border-color: #D97706; }
+    .tl-ORANGE { background: var(--orange-bg); border-color: #EA580C; }
+    .tl-RED { background: var(--red-soft); border-color: var(--red); }
+
+    /* Plate Builder */
+    .plate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .food-card {
+      text-align: left; padding: 12px; border-radius: 10px;
+      border: 2px solid var(--border-strong); background: var(--card);
+      transition: all 0.14s;
+    }
+    .food-card.picked { border-color: var(--green); background: var(--green-soft); }
+
+    /* 3D Flashcards */
+    .fc-stage { perspective: 1200px; max-width: 680px; margin: 16px auto; }
+    .fc-card {
+      position: relative; width: 100%; min-height: 270px;
+      transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(.2,.8,.2,1);
+      cursor: pointer;
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      background: var(--card); border: 2px solid var(--saffron);
+      border-radius: 14px; padding: 26px 28px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: var(--shadow-lg);
+    }
+    .fc-back { transform: rotateY(180deg); background: #FFFDF8; border-color: var(--green); }
+
+    /* Visual Spotter */
+    .spotter-blur { filter: blur(7px); user-select: none; transition: filter 0.2s; }
+    .spotter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+
+    /* Lightbox */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: rgba(20, 22, 26, 0.88); align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 96vw; max-height: 92vh; background: #fff; border-radius: 12px;
+      padding: 14px; text-align: center; overflow: auto;
+    }
+    .lightbox-inner img { max-width: 100%; max-height: 78vh; border-radius: 6px; }
+
+    /* Certificate */
+    .cert-frame {
+      background: #FFFCF5; border: 6px double var(--saffron);
+      border-radius: 14px; padding: 32px; text-align: center;
+      box-shadow: var(--shadow-lg); margin: 16px 0;
+    }
+    .cert-frame h2 { font-size: 30px; color: var(--saffron-text); margin: 6px 0; }
+
+    /* Mobile Bottom Bar */
+    nav#mobile-bottom-bar {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 900;
+      background: var(--card); border-top: 2px solid var(--saffron);
+      padding: 5px 4px; justify-content: space-around; align-items: center;
+    }
+    .mob-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      border: none; background: transparent; color: var(--ink-muted);
+      font-size: 11px; font-weight: 600; padding: 4px 6px; border-radius: 8px;
+    }
+    .mob-btn.active { color: var(--saffron-text); background: var(--saffron-soft); }
+    .mob-btn .ico { font-size: 18px; line-height: 1; }
+
+    /* Responsive <= 920px */
+    @media (max-width: 920px) {
+      header.topbar {
+        height: auto; min-height: var(--header-h);
+        flex-wrap: wrap; padding: 8px 12px; gap: 8px;
+      }
+      .brand-group { flex: 1 1 auto; }
+      .header-controls { width: 100%; justify-content: flex-start; }
+      .depth-toggle { width: 100%; justify-content: space-between; }
+      .depth-btn { flex: 1; text-align: center; padding: 5px 6px; font-size: 12px; }
+      .menu-btn { display: inline-flex; }
+      .mastery-pill { display: none; }
+      aside#sidebar-drawer {
+        position: fixed; left: 0; top: 0; bottom: 0; height: 100vh; z-index: 1000;
+        transform: translateX(-105%); transition: transform 0.22s ease;
+        box-shadow: var(--shadow-lg);
+      }
+      aside#sidebar-drawer.open { transform: translateX(0); }
+      .drawer-backdrop.open { display: block; }
+      .drawer-close { display: block; }
+      main#main-content { padding: 16px 14px 92px; }
+      nav#mobile-bottom-bar { display: flex; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .hero-title { font-size: 22px; }
+    }
+
+    @media print {
+      header.topbar, aside#sidebar-drawer, nav#mobile-bottom-bar, .no-print { display: none !important; }
+      main#main-content { padding: 0; max-width: 100%; }
+      body { background: #fff; }
+      .cert-frame { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="topbar" role="banner">
+    <div class="brand-group">
+      <button type="button" class="menu-btn" id="open-drawer-btn" aria-label="Open navigation menu" aria-controls="sidebar-drawer" aria-expanded="false">☰</button>
+      <div class="wordmark">Mission 1000</div>
+    </div>
+    <div class="header-controls">
+      <div class="depth-toggle" role="group" aria-label="Select learning depth">
+        <button type="button" class="depth-btn" data-depth="1" aria-pressed="true" title="Level 1: Frontline Workers (ASHA, AWW, CGHA)">L1 Frontline</button>
+        <button type="button" class="depth-btn" data-depth="2" aria-pressed="false" title="Level 2: Master Trainers & Supervisors">L2 Trainer</button>
+        <button type="button" class="depth-btn" data-depth="3" aria-pressed="false" title="Level 3: Medical Officers & Evidence Deep Dive">L3 MO / Evidence</button>
+      </div>
+      <div class="mastery-pill" id="header-mastery-pill" aria-live="polite">✓ 0/7 Units Mastered</div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar-drawer" aria-label="Course navigation">
+      <button type="button" class="drawer-close" id="close-drawer-btn">✕ Close Menu</button>
+      <div class="nav-section-title">Module Navigation</div>
+      <ul class="nav-list" id="sidebar-tabs"></ul>
+
+      <div class="nav-section-title">7-Unit Mastery Roadmap</div>
+      <div id="sidebar-roadmap" style="display:flex;flex-direction:column;gap:4px;"></div>
+
+      <div class="nav-section-title">Progress & Analytics</div>
+      <div style="display:flex;flex-direction:column;gap:6px;padding:4px 2px;">
+        <button type="button" class="btn btn-sm" id="btn-export-json">⬇ Export Analytics JSON</button>
+        <label class="btn btn-sm" style="margin:0;cursor:pointer;">
+          ⬆ Import Progress JSON
+          <input type="file" id="input-import-json" accept=".json" style="display:none;" />
+        </label>
+      </div>
+    </aside>
+
+    <main id="main-content" tabindex="-1" aria-live="polite"></main>
+  </div>
+
+  <nav id="mobile-bottom-bar" aria-label="Mobile quick navigation"></nav>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged clinical figure">
+    <div class="lightbox-inner">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+        <strong id="lb-caption" style="font-size:14px;text-align:left;"></strong>
+        <button type="button" class="btn btn-sm" id="lb-close">✕ Close</button>
+      </div>
+      <img id="lb-img" src="" alt="" />
+    </div>
+  </div>
+
+  <!-- Data Bundles (Externalized & i18n-Ready) -->
+  <script src="data/i18n_en.js"></script>
+  <script src="data/units_data.js"></script>
+  <script src="data/tools_data.js"></script>
+  <script src="data/cases_data.js"></script>
+  <script src="data/assessments_data.js"></script>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const I18N = window.M1000_I18N;
+    const UNITS = window.M1000_UNITS;
+    const TOOLS = window.M1000_TOOLS;
+    const CASES = window.M1000_CASES;
+    const ASS = window.M1000_ASSESSMENTS;
+    const STORAGE_KEY = "vikkypaedia_mission_1000_days_v1";
+
+    function defaultState() {
+      return {
+        depth: 1,
+        activeTab: "overview",
+        activeUnit: "u1",
+        casesSubtab: "branching",
+        activeCaseId: "case_1",
+        postSubtab: "exam",
+        lapCadre: "ALL",
+        lapPhase: "ALL",
+        lapOnlySpecial: false,
+        lapChecked: {},
+        pretest: { submitted: false, answers: {}, score: 0, priorityUnits: [] },
+        inlineChecks: {},
+        unitQuiz: {},
+        cases: {},
+        plateSelected: ["fg1"],
+        playBandIdx: 0,
+        cuedwellAnswers: {},
+        iecStageFilter: "ALL",
+        flashcards: { status: {}, unitFilter: "ALL", depthFilter: "ALL", queueFilter: "ALL", index: 0, flipped: false },
+        spotterSelfTest: true,
+        spotterUnit: "ALL",
+        spotterRevealed: {},
+        posttest: { submitted: false, answers: {}, score: 0, pct: 0 },
+        certificate: { learnerName: "", cadre: "ASHA / Frontline Worker", district: "Meghalaya" },
+        evaluation: { clarity: 5, usefulness: 5, confidenceGain: 5, depthFit: 5, comments: "", submitted: false },
+        triage: { checkpoint: "d7", sex: "boy", birthWeight: 2900, day7Weight: 3020, currentWeight: 3020, weightKg: 4.3, feedingHard: false, repeatNoImprove: false, persistentWeek: false, recurringIllness: false, severeOrSam: false },
+        analytics: { startedAt: new Date().toISOString(), lastActiveAt: new Date().toISOString(), unitsVisited: { u1: true } }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(defaultState(), parsed);
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let S = loadState();
+    function save() {
+      S.analytics.lastActiveAt = new Date().toISOString();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
+    }
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getUnitState(uid) {
+      if (!S.unitQuiz[uid]) {
+        S.unitQuiz[uid] = {
+          submitted: false, answers: {}, confidences: {},
+          score: 0, pct: 0, passed: false,
+          missedObjs: [], highConfErrors: [],
+          remediatedObjs: {}, retryAnswers: {}
+        };
+      }
+      return S.unitQuiz[uid];
+    }
+
+    function isUnitMastered(uid) {
+      const uq = getUnitState(uid);
+      if (!uq.submitted) return false;
+      if (uq.passed && uq.missedObjs.length === 0) return true;
+      if (uq.passed && uq.missedObjs.every(o => uq.remediatedObjs[o])) return true;
+      if (!uq.passed && uq.missedObjs.length > 0 && uq.missedObjs.every(o => uq.remediatedObjs[o])) return true;
+      return false;
+    }
+
+    function getUnitStatus(uid) {
+      const uq = getUnitState(uid);
+      if (isUnitMastered(uid)) return { code: "mastered", label: "✓ Mastered", cls: "st-mastered" };
+      if (uq.submitted && !isUnitMastered(uid)) return { code: "remediate", label: "🔁 Remediate", cls: "st-remediate" };
+      if (S.pretest.submitted && S.pretest.priorityUnits.includes(uid)) return { code: "priority", label: "⚡ Priority", cls: "st-priority" };
+      if (S.analytics.unitsVisited[uid]) return { code: "progress", label: "◐ Active", cls: "st-progress" };
+      return { code: "new", label: "○ New", cls: "st-new" };
+    }
+
+    function countMasteredUnits() {
+      return UNITS.filter(u => isUnitMastered(u.id)).length;
+    }
+
+    // ===== HEADER & SIDEBAR RENDER =====
+    function renderChrome() {
+      document.querySelectorAll(".depth-btn").forEach(btn => {
+        const d = Number(btn.dataset.depth);
+        btn.setAttribute("aria-pressed", String(d === S.depth));
+      });
+      const mCount = countMasteredUnits();
+      const pill = document.getElementById("header-mastery-pill");
+      pill.textContent = `✓ ${mCount}/${UNITS.length} Units Mastered`;
+
+      const tabsEl = document.getElementById("sidebar-tabs");
+      tabsEl.innerHTML = I18N.tabs.map(t => `
+        <li>
+          <button type="button" class="nav-btn ${S.activeTab === t.id ? "active" : ""}" data-tab="${t.id}" ${S.activeTab === t.id ? 'aria-current="page"' : ""}>
+            <span aria-hidden="true">${t.icon}</span>
+            <span>${esc(t.label)}</span>
+          </button>
+        </li>
+      `).join("");
+
+      const roadEl = document.getElementById("sidebar-roadmap");
+      roadEl.innerHTML = UNITS.map(u => {
+        const st = getUnitStatus(u.id);
+        const active = S.activeTab === "units" && S.activeUnit === u.id;
+        return `
+          <button type="button" class="unit-road-btn ${active ? "active" : ""}" data-goto-unit="${u.id}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${u.num}. ${esc(u.title)}</span>
+            <span class="unit-status-badge ${st.cls}">${st.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      // Mobile bottom bar (first 5 core tabs + Menu)
+      const mobTabs = [I18N.tabs[0], I18N.tabs[1], I18N.tabs[2], I18N.tabs[3], I18N.tabs[6]];
+      document.getElementById("mobile-bottom-bar").innerHTML = mobTabs.map(t => `
+        <button type="button" class="mob-btn ${S.activeTab === t.id ? "active" : ""}" data-tab="${t.id}">
+          <span class="ico" aria-hidden="true">${t.icon}</span>
+          <span>${esc(t.short)}</span>
+        </button>
+      `).join("") + `
+        <button type="button" class="mob-btn" id="mob-more-btn">
+          <span class="ico" aria-hidden="true">☰</span>
+          <span>More</span>
+        </button>
+      `;
+    }
+
+    // ===== TAB 1: OVERVIEW & DIAGNOSTIC PRE-TEST =====
+    function renderOverview() {
+      const dInfo = I18N.depths[S.depth];
+      const mCount = countMasteredUnits();
+      const fcMastered = Object.values(S.flashcards.status).filter(v => v === "mastered").length;
+      const casesDone = CASES.filter(c => {
+        const cs = S.cases[c.id];
+        return cs && Object.keys(cs.answers || {}).length >= c.stages.length;
+      }).length;
+      const totalHC = UNITS.reduce((acc, u) => acc + (getUnitState(u.id).highConfErrors || []).length, 0);
+      const totalRem = UNITS.reduce((acc, u) => acc + Object.values(getUnitState(u.id).remediatedObjs || {}).filter(Boolean).length, 0);
+
+      let html = `
+        <section class="card hero-card">
+          <div class="pill-row">
+            <span class="pill saffron">${esc(I18N.standardBadge)}</span>
+            <span class="pill">⏱ ${esc(I18N.evidenceMeta.estTime)}</span>
+            <span class="pill">📅 Evidence Reviewed: ${esc(I18N.evidenceMeta.reviewed)}</span>
+          </div>
+          <h1 class="hero-title">${esc(I18N.moduleTitle)} — Interactive Learning Module</h1>
+          <p class="subtitle">${esc(I18N.moduleSubtitle)} · ${esc(I18N.sourceAttribution)}</p>
+
+          <div class="callout callout-hook" style="margin-bottom:12px;">
+            <div class="callout-title">🎯 Active Learning Depth: <span class="depth-badge d-${S.depth}">${esc(dInfo.name)}</span></div>
+            <div style="font-size:14px;">${esc(dInfo.desc)} Switch depths anytime from the top bar — all 7 units adapt instantaneously!</div>
+          </div>
+
+          <div class="grid-4" style="margin-top:12px;">
+            <div class="stat-box"><div class="stat-val">${mCount}/7</div><div class="stat-lbl">Units Mastered</div></div>
+            <div class="stat-box"><div class="stat-val">${S.pretest.submitted ? S.pretest.score + "/7" : "—"}</div><div class="stat-lbl">Diagnostic Pre-Test</div></div>
+            <div class="stat-box"><div class="stat-val">${S.posttest.submitted ? S.posttest.pct + "%" : "—"}</div><div class="stat-lbl">Summative Post-Test</div></div>
+            <div class="stat-box"><div class="stat-val">${fcMastered}/${ASS.flashcards.length}</div><div class="stat-lbl">Flashcards Mastered</div></div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" data-goto-unit="${S.pretest.priorityUnits[0] || S.activeUnit}">🚀 ${S.pretest.submitted && S.pretest.priorityUnits.length ? "Start Priority Unit" : "Start Unit 1"}</button>
+            <button type="button" class="btn" data-tab="escalation">🚦 Escalation Triage Simulator</button>
+            <button type="button" class="btn" data-tab="lap">📅 Role-Filtered LAP Planner</button>
+            <button type="button" class="btn" data-tab="cases">🎭 Progressive Field Cases (${casesDone}/${CASES.length})</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 style="margin-top:0;">🗺️ Interactive Concept Map & Adaptive Study Path</h2>
+          <p style="margin-top:0;color:var(--ink-muted);font-size:14px;">Click any unit to jump straight in. Take the 7-question Diagnostic Pre-Test below to automatically tag weak units as <strong>⚡ Priority Study</strong>.</p>
+          <div class="grid-2">
+            ${UNITS.map(u => {
+              const st = getUnitStatus(u.id);
+              return `
+                <div style="border:1.5px solid var(--border-strong);border-radius:10px;padding:13px 15px;background:var(--paper);display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                      <strong>${u.icon} Unit ${u.num}: ${esc(u.title)}</strong>
+                      <span class="unit-status-badge ${st.cls}">${st.label}</span>
+                    </div>
+                    <div style="font-size:13px;color:var(--ink-muted);margin-top:4px;">${esc(u.summary)}</div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-muted);">
+                    <span>${u.sourcePages} · ~${u.estMinutes} min · ${u.objectives.length} objectives</span>
+                    <button type="button" class="btn btn-sm btn-primary" data-goto-unit="${u.id}">Open Unit →</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+
+        <section class="card" id="pretest-section">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="margin:0;">🧭 Diagnostic Pre-Test (7 Questions · 1 per Unit)</h2>
+              <p style="margin:4px 0 0;font-size:13.5px;color:var(--ink-muted);">Ungraded baseline check. Identifies exactly which units you need most so your study plan is personalized.</p>
+            </div>
+            ${S.pretest.submitted ? `<button type="button" class="btn btn-sm" id="btn-reset-pretest">↺ Retake Pre-Test</button>` : ""}
+          </div>
+          ${S.pretest.submitted ? `
+            <div class="callout ${S.pretest.score >= 6 ? "callout-pearl" : "callout-hook"}" style="margin-top:12px;">
+              <div class="callout-title">Baseline Score: ${S.pretest.score}/7 (${Math.round(S.pretest.score/7*100)}%)</div>
+              <div>${S.pretest.priorityUnits.length
+                ? `Recommended Priority Units: ${S.pretest.priorityUnits.map(uid => `<strong>Unit ${uid.slice(1)}</strong>`).join(", ")}. They are now tagged <strong>⚡ Priority</strong> in your roadmap.`
+                : "Excellent baseline mastery across all 7 units! Jump directly to Level 2/3 deep dives, Progressive Field Cases, or the Summative Post-Test."}</div>
+            </div>
+          ` : ""}
+          <div style="margin-top:12px;">
+            ${ASS.pretest.map((q, idx) => {
+              const chosen = S.pretest.answers[q.id];
+              return `
+                <div class="mcq-card">
+                  <div style="font-size:12px;font-weight:700;color:var(--saffron-text);">Pre-Q${idx+1} · Unit ${q.unitId.slice(1)} (${q.objId} · ${q.sourcePage})</div>
+                  <div class="mcq-stem">${esc(q.stem)}</div>
+                  <div class="opt-list">
+                    ${q.options.map((opt, oi) => {
+                      let cls = "opt-btn";
+                      if (S.pretest.submitted) {
+                        if (oi === q.correctIndex) cls += " correct";
+                        else if (chosen === oi) cls += " wrong";
+                      } else if (chosen === oi) cls += " selected";
+                      return `
+                        <button type="button" class="${cls}" data-pre-q="${q.id}" data-opt="${oi}" ${S.pretest.submitted ? "disabled" : ""}>
+                          <span class="opt-letter">${String.fromCharCode(65+oi)}</span>
+                          <span>${esc(opt)}</span>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                  ${S.pretest.submitted ? `<div class="rationale-box"><strong>Teaching Feedback:</strong> ${esc(q.explanation)}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+          ${!S.pretest.submitted ? `
+            <button type="button" class="btn btn-primary" id="btn-submit-pretest">Submit Diagnostic Pre-Test & Build My Study Path</button>
+          ` : ""}
+        </section>
+
+        <section class="card">
+          <h2 style="margin-top:0;">📊 Learner Analytics, Governance & Source Audit</h2>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="stat-box"><div class="stat-val">${totalRem}</div><div class="stat-lbl">Objectives Remediated</div></div>
+            <div class="stat-box"><div class="stat-val">${totalHC}</div><div class="stat-lbl">High-Confidence Errors Flagged</div></div>
+            <div class="stat-box"><div class="stat-val">${casesDone}/${CASES.length}</div><div class="stat-lbl">Branching Cases Completed</div></div>
+          </div>
+          <div class="callout callout-evidence">
+            <div class="callout-title">📋 Evidence Update & Disclaimer</div>
+            <p style="margin:4px 0;"><strong>Evidence Reviewed:</strong> ${esc(I18N.evidenceMeta.reviewed)} · <strong>Next Scheduled Review:</strong> ${esc(I18N.evidenceMeta.nextReview)} · <strong>Guidebook Source Audit:</strong> Two source-PDF typos (p. 22 Deworming box; p. 26 Day 3 card) and Meghalaya's proactive Day 7/14 thresholds are explicitly flagged in Units 3 & 4.</p>
+            <p style="margin:6px 0 0;font-style:italic;font-size:13px;">${esc(I18N.disclaimer)}</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="btn-reset-all" style="color:var(--red);border-color:var(--red);">🗑 Reset All Local Progress</button>
+          </div>
+        </section>
+      `;
+      return html;
+    }
+
+    // ===== TAB 2: 7 UNITS + ADAPTIVE REMEDIATION ENGINE =====
+    function renderUnit() {
+      const u = UNITS.find(x => x.id === S.activeUnit) || UNITS[0];
+      S.analytics.unitsVisited[u.id] = true;
+      const uq = getUnitState(u.id);
+      const st = getUnitStatus(u.id);
+      const mcqs = ASS.unitMastery[u.id];
+      const depthKey = "level" + S.depth;
+      const dInfo = I18N.depths[S.depth];
+      const prevU = UNITS[u.num - 2];
+      const nextU = UNITS[u.num];
+
+      let html = `
+        <div class="subtabs" role="tablist" aria-label="Select learning unit">
+          ${UNITS.map(x => {
+            const xs = getUnitStatus(x.id);
+            return `<button type="button" class="subtab-btn ${x.id === u.id ? "active" : ""}" data-goto-unit="${x.id}">${x.icon} U${x.num} ${xs.code === "mastered" ? "✓" : xs.code === "remediate" ? "🔁" : xs.code === "priority" ? "⚡" : ""}</button>`;
+          }).join("")}
+        </div>
+
+        <section class="card hero-card">
+          <div class="pill-row">
+            <span class="pill saffron">Unit ${u.num} of ${UNITS.length}</span>
+            <span class="pill">📖 Guidebook ${esc(u.sourcePages)}</span>
+            <span class="pill">⏱ ~${u.estMinutes} min</span>
+            <span class="depth-badge d-${S.depth}">${esc(dInfo.name)}</span>
+            <span class="unit-status-badge ${st.cls}" style="font-size:12px;padding:4px 10px;">${st.label}</span>
+          </div>
+          <h1 class="hero-title">${u.icon} Unit ${u.num}: ${esc(u.title)}</h1>
+          <p class="subtitle">${esc(u.subtitle)}</p>
+
+          <div class="callout callout-hook">
+            <div class="callout-title">🎬 Clinical & Field Hook</div>
+            <div>${esc(u.hook)}</div>
+          </div>
+          <p style="margin:8px 0 0;"><strong>Why this matters:</strong> ${esc(u.whyMatters)}</p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin-top:0;">🎯 Measurable Learning Objectives (Bloom & Miller Mapped)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>By the end of Unit ${u.num}, you will be able to:</th><th>Bloom</th><th>Miller</th></tr></thead>
+              <tbody>
+                ${u.objectives.map(o => {
+                  const missed = uq.submitted && uq.missedObjs.includes(o.id);
+                  const remDone = uq.remediatedObjs[o.id];
+                  const badge = remDone ? '<span class="pill green" style="margin-left:6px;">✓ Remediated</span>' : missed ? '<span class="pill red" style="margin-left:6px;">🔁 Needs Remediation</span>' : "";
+                  return `<tr><td><code>${o.id}</code></td><td>${esc(o.text)}${badge}</td><td><span class="pill">${o.bloom}</span></td><td><span class="pill navy">${o.miller}</span></td></tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        ${u.concepts.map((c, ci) => `
+          <section class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+              <h2 style="margin:0;">${esc(c.title)}</h2>
+              <div class="pill-row" style="margin:0;">
+                <span class="depth-badge d-${S.depth}">${dInfo.code} View</span>
+                <span class="pill">Source ${esc(c.sourcePage)}</span>
+              </div>
+            </div>
+            <div class="pill-row">${c.tags.map(t => `<span class="pill">${esc(t)}</span>`).join("")}</div>
+            <ul style="padding-left:20px;margin:10px 0;">
+              ${(c[depthKey] || c.level1).map(pt => `<li style="margin-bottom:7px;">${esc(pt)}</li>`).join("")}
+            </ul>
+            ${S.depth > 1 ? `
+              <details style="margin-top:10px;background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+                <summary style="cursor:pointer;font-weight:600;font-size:13px;color:var(--saffron-text);">View Level 1 Frontline Core Checklist for this concept</summary>
+                <ul style="padding-left:20px;margin:8px 0 0;font-size:13.5px;">
+                  ${c.level1.map(pt => `<li style="margin-bottom:5px;">${esc(pt)}</li>`).join("")}
+                </ul>
+              </details>
+            ` : ""}
+            ${c.table ? `
+              <div class="table-wrap">
+                <table>
+                  <thead><tr>${c.table.headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+                  <tbody>${c.table.rows.map(r => `<tr>${r.map((cell, idx) => `<td>${idx === 0 ? "<strong>" + esc(cell) + "</strong>" : esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
+                </table>
+              </div>
+            ` : ""}
+          </section>
+        `).join("")}
+
+        ${u.figures && u.figures.length ? `
+          <section class="card">
+            <h2 style="margin-top:0;">🖼️ Active Visual Learning (Observe → Interpret → Act)</h2>
+            ${u.figures.map((fig, fi) => `
+              <div class="figure-card">
+                <div class="figure-img-wrap" data-lightbox-src="${esc(fig.src)}" data-lightbox-cap="${esc(fig.caption)}">
+                  <img src="${esc(fig.src)}" alt="${esc(fig.alt)}" loading="lazy" />
+                  <div style="font-size:12px;color:var(--ink-muted);margin-top:6px;">🔍 Click image to enlarge</div>
+                </div>
+                <div class="figure-body">
+                  <div class="figure-caption">${esc(fig.caption)}</div>
+                  <p style="margin:0 0 8px;"><strong>Observe & Think:</strong> ${esc(fig.observePrompt)}</p>
+                  <details style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+                    <summary style="cursor:pointer;font-weight:700;color:var(--saffron-text);">Reveal Expert Interpretation & Clinical Significance</summary>
+                    <p style="margin:8px 0 4px;"><strong>Interpretation:</strong> ${esc(fig.interpretAnswer)}</p>
+                    <p style="margin:4px 0 0;"><strong>Why it matters:</strong> ${esc(fig.clinicalSignificance)}</p>
+                  </details>
+                </div>
+              </div>
+            `).join("")}
+          </section>
+        ` : ""}
+
+        <section class="card">
+          <div class="callout callout-pearl">
+            <div class="callout-title">🩺 Clinical / Field Pearl</div>
+            <div>${esc(u.pearl)}</div>
+          </div>
+          <div class="callout callout-pitfall">
+            <div class="callout-title">⚠️ Common Error / Pitfall</div>
+            <div>${esc(u.pitfall)}</div>
+          </div>
+          <div class="callout callout-evidence">
+            <div class="callout-title">📊 What Does the Evidence & Source Audit Say?</div>
+            <div>${esc(u.evidenceBox)}</div>
+          </div>
+
+          <h3 style="margin-bottom:8px;">⚡ Quick Retrieval Check (Ungraded Practice)</h3>
+          <div class="mcq-card" style="background:var(--paper);">
+            <div class="mcq-stem">${esc(u.inlineCheck.stem)}</div>
+            <div class="opt-list">
+              ${u.inlineCheck.options.map((opt, oi) => {
+                const icAns = S.inlineChecks[u.id];
+                let cls = "opt-btn";
+                if (icAns !== undefined) {
+                  if (oi === u.inlineCheck.correctIndex) cls += " correct";
+                  else if (icAns === oi) cls += " wrong";
+                }
+                return `
+                  <button type="button" class="${cls}" data-inline-u="${u.id}" data-opt="${oi}">
+                    <span class="opt-letter">${String.fromCharCode(65+oi)}</span>
+                    <span>${esc(opt)}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            ${S.inlineChecks[u.id] !== undefined ? `
+              <div class="rationale-box">
+                <strong>${S.inlineChecks[u.id] === u.inlineCheck.correctIndex ? "✅ Correct!" : "❌ Review this carefully:"}</strong>
+                ${esc(u.inlineCheck.feedback)}
+              </div>
+            ` : ""}
+          </div>
+
+          <h3 style="margin-bottom:8px;">📌 Take-Home Messages</h3>
+          <ul style="padding-left:20px;margin:0;">
+            ${u.takeHome.map(t => `<li style="margin-bottom:5px;">${esc(t)}</li>`).join("")}
+          </ul>
+        </section>
+
+        <!-- UNIT MASTERY CHECK + ADAPTIVE REMEDIATION ENGINE -->
+        <section class="card" id="unit-mastery-box" style="border:2px solid var(--saffron);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="margin:0;">✅ Unit ${u.num} Mastery Check (5 Blind MCQs · Pass ≥ 80%)</h2>
+              <p style="margin:4px 0 0;font-size:13.5px;color:var(--ink-muted);">Rate your confidence on each item. Any missed objective automatically launches the <strong>Targeted Remediation Loop</strong> with micro-lessons and fresh retry questions.</p>
+            </div>
+            ${uq.submitted ? `<button type="button" class="btn btn-sm" data-reset-uquiz="${u.id}">↺ Retake Unit ${u.num} Quiz</button>` : ""}
+          </div>
+
+          ${uq.submitted ? `
+            <div class="callout ${isUnitMastered(u.id) ? "callout-pearl" : "callout-remediate"}" style="margin-top:12px;">
+              <div class="callout-title">
+                ${isUnitMastered(u.id)
+                  ? `🏆 Unit ${u.num} Mastered! (Initial Score: ${uq.score}/5 = ${uq.pct}%${uq.missedObjs.length ? " + All Missed Objectives Remediated" : ""})`
+                  : `🔁 Remediation Required (Score: ${uq.score}/5 = ${uq.pct}% · Target: ≥80% or clear all missed objectives below)`}
+              </div>
+              ${uq.highConfErrors.length ? `
+                <div class="hc-alert">🚨 Dangerous Misconception Alert: You rated High Confidence on ${uq.highConfErrors.length} incorrect item(s) (${uq.highConfErrors.join(", ")}). Complete their remediation cards below!</div>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          <div style="margin-top:14px;">
+            ${mcqs.map((q, qi) => {
+              const chosen = uq.answers[q.id];
+              const conf = uq.confidences[q.id] || "medium";
+              const isHCError = uq.submitted && chosen !== q.correctIndex && conf === "high";
+              return `
+                <div class="mcq-card">
+                  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;">
+                    <span style="font-weight:700;color:var(--saffron-text);">U${u.num}-Q${qi+1} · Objective ${q.objId} · ${q.bloom} / ${q.miller}</span>
+                    <span class="pill">Guidebook ${esc(q.sourcePage)}</span>
+                  </div>
+                  <div class="mcq-stem">${esc(q.stem)}</div>
+                  <div class="opt-list">
+                    ${q.options.map((opt, oi) => {
+                      let cls = "opt-btn";
+                      if (uq.submitted) {
+                        if (oi === q.correctIndex) cls += " correct";
+                        else if (chosen === oi) cls += " wrong";
+                      } else if (chosen === oi) cls += " selected";
+                      return `
+                        <button type="button" class="${cls}" data-uquiz-u="${u.id}" data-uquiz-q="${q.id}" data-opt="${oi}" ${uq.submitted ? "disabled" : ""}>
+                          <span class="opt-letter">${String.fromCharCode(65+oi)}</span>
+                          <span>${esc(opt)}</span>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                  ${!uq.submitted ? `
+                    <div class="conf-row">
+                      <span>Confidence:</span>
+                      ${I18N.confidenceLevels.map(cl => `
+                        <button type="button" class="conf-chip ${conf === cl.id ? "active" : ""}" data-conf-u="${u.id}" data-conf-q="${q.id}" data-conf="${cl.id}">${esc(cl.label)}</button>
+                      `).join("")}
+                    </div>
+                  ` : `
+                    ${isHCError ? `<div class="hc-alert">🚨 High-Confidence Error on ${q.objId} — Prioritized in Remediation Drawer below</div>` : ""}
+                    <div class="rationale-box">
+                      <strong>Option-by-Option Teaching Rationales:</strong>
+                      ${q.rationales.map((r, ri) => `<div class="rationale-item"><strong>${String.fromCharCode(65+ri)}:</strong> ${esc(r)}</div>`).join("")}
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          ${!uq.submitted ? `
+            <button type="button" class="btn btn-primary" data-submit-uquiz="${u.id}">Submit Unit ${u.num} Mastery Check</button>
+          ` : ""}
+
+          ${uq.submitted && uq.missedObjs.length > 0 ? `
+            <div style="margin-top:22px;border-top:2px dashed var(--saffron);padding-top:18px;" id="remediation-drawer">
+              <h3 style="margin-top:0;color:var(--red);">🔁 Adaptive Remediation Engine — Missed Objectives (${uq.missedObjs.length})</h3>
+              <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Review each missed objective's focused micro-lesson and pass its <strong>fresh remediation retry question</strong> to clear remediation and earn Unit Mastery.</p>
+              ${uq.missedObjs.map(oid => {
+                const rem = u.remediation[oid];
+                if (!rem) return "";
+                const rq = rem.retryQuestion;
+                const rAns = uq.retryAnswers[oid];
+                const isDone = !!uq.remediatedObjs[oid];
+                return `
+                  <div class="card" style="border:2px solid ${isDone ? "var(--green)" : "var(--red)"};background:${isDone ? "#F6FCF6" : "#FFFDF9"};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                      <strong style="font-size:16px;">${esc(rem.title)} (<code>${oid}</code>)</strong>
+                      <span class="unit-status-badge ${isDone ? "st-mastered" : "st-remediate"}">${isDone ? "✓ Remediated" : "Action Needed"}</span>
+                    </div>
+                    <p style="margin:10px 0 6px;"><strong>🎯 Key Fix:</strong> ${esc(rem.keyFix)}</p>
+                    <p style="margin:0 0 10px;"><strong>💡 Worked Field Example:</strong> ${esc(rem.workedExample)}</p>
+                    <div style="margin-bottom:10px;">
+                      <button type="button" class="btn btn-sm" data-lightbox-src="${esc(rem.visualRef)}" data-lightbox-cap="${esc(rem.title)}">🖼️ Open Reference Visual</button>
+                    </div>
+                    <div class="mcq-card" style="margin-bottom:0;">
+                      <div style="font-size:12px;font-weight:700;color:var(--navy);">Fresh Remediation Retry Question (${esc(rq.sourcePage)})</div>
+                      <div class="mcq-stem">${esc(rq.stem)}</div>
+                      <div class="opt-list">
+                        ${rq.options.map((opt, oi) => {
+                          let cls = "opt-btn";
+                          if (rAns !== undefined) {
+                            if (oi === rq.correctIndex) cls += " correct";
+                            else if (rAns === oi) cls += " wrong";
+                          }
+                          return `
+                            <button type="button" class="${cls}" data-rem-u="${u.id}" data-rem-o="${oid}" data-opt="${oi}">
+                              <span class="opt-letter">${String.fromCharCode(65+oi)}</span>
+                              <span>${esc(opt)}</span>
+                            </button>
+                          `;
+                        }).join("")}
+                      </div>
+                      ${rAns !== undefined ? `
+                        <div class="rationale-box">
+                          <strong>${rAns === rq.correctIndex ? "✅ Objective Remediated!" : "❌ Try again — review the Key Fix above and pick the right answer:"}</strong>
+                          <div class="rationale-item">${esc(rq.rationales[rAns])}</div>
+                        </div>
+                      ` : ""}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : ""}
+        </section>
+
+        <div class="btn-row" style="justify-content:space-between;">
+          ${prevU ? `<button type="button" class="btn" data-goto-unit="${prevU.id}">← Unit ${prevU.num}: ${esc(prevU.title)}</button>` : `<span></span>`}
+          ${nextU ? `<button type="button" class="btn btn-primary" data-goto-unit="${nextU.id}">Next · Unit ${nextU.num}: ${esc(nextU.title)} →</button>` : `<button type="button" class="btn btn-green" data-tab="posttest">Proceed to Summative Post-Test & Certificate →</button>`}
+        </div>
+      `;
+      return html;
+    }
+
+    // ===== TAB 3: ESCALATION & TRAFFIC LIGHT TRIAGE SIMULATOR =====
+    function evaluateTriage() {
+      const t = S.triage;
+      const bw = Number(t.birthWeight) || 0;
+      const d7w = Number(t.day7Weight) || 0;
+      const cw = Number(t.currentWeight) || 0;
+      const wkg = Number(t.weightKg) || 0;
+
+      // Priority override: Severe illness / SAM-MAM-SUW-MUW -> RED
+      if (t.severeOrSam) {
+        return {
+          stage: "RED",
+          title: "RED — Rescue Pathway (Immediate Medical & Pillar 5 Action)",
+          tier: "Pillar 5 RESCUE + Medical Officer / NRC Referral",
+          calc: "Severe illness, SAM/MAM/SUW/MUW, or child below Mission rescue criteria flagged.",
+          lead: "MO + CDPO + BPM-MSRLS (Support: VO, CGHA, ASHA, AWW)",
+          actions: [
+            "Activate Pillar 5 RESCUE: CGHA mobilizes Village Organization (VO) for protein-rich food support (eggs, soya) + intensive breastfeeding support.",
+            "Immediate Medical Officer clinical review.",
+            "Refer to NRC / PNRC / Sub-centre with trained Master Trainer if needed.",
+            "Follow up frequently until full recovery; log in Cuedwell & LAP card."
+          ],
+          moNote: "Integrate clinical danger-sign triage (IMNCI), appetite test, bilateral pitting edema, and WHZ/WAZ/MUAC criteria to decide inpatient NRC vs community-based management."
+        };
+      }
+
+      if (t.checkpoint === "d7") {
+        const gain = cw - bw;
+        const cutoff = t.sex === "boy" ? 200 : 100;
+        if (gain < cutoff) {
+          return {
+            stage: "YELLOW",
+            title: "YELLOW — Day 7 Poor Weight Gain Triggered",
+            tier: "Same-Visit Intensive BF Intervention (Day 7 Cutoff Breached)",
+            calc: `Day 7 gain above birth weight = ${gain >= 0 ? "+" : ""}${gain} g (${t.sex === "boy" ? "Boy cutoff: >= +200 g" : "Girl cutoff: >= +100 g"}; p. 19).`,
+            lead: "ASHA + MLHP (or PHN) + Village Team",
+            actions: [
+              "Watch one full breastfeed right now and fill the Cuedwell BF form.",
+              "Counsel mother & demonstrate correct latching (5 Critical Points).",
+              "Increase breastfeeding support: show cross-cradle hold, side-lying hold, and latching video.",
+              "Review feeding frequency (>=12 feeds/24 hr incl. 3–4 night feeds) and health status; show poor-weight-gain tutorials.",
+              "Repeat weight on Day 10 (in 2–3 days)."
+            ],
+            moNote: "Programmatic vs Physiological Note: Healthy term neonates physiologically regain birth weight by Days 10–14. Meghalaya's stricter Day 7 trigger (+200 g boy / +100 g girl) is designed to mobilize harmless, high-yield lactation coaching early — do NOT prescribe formula solely on this trigger if hydration and latch are reassuring."
+          };
+        }
+        return {
+          stage: t.feedingHard ? "YELLOW" : "GREEN",
+          title: t.feedingHard ? "YELLOW — Mother Reports Feeding Difficulty" : "GREEN — Growing Well at Day 7",
+          tier: t.feedingHard ? "Same-Visit BF Observation & 2–3 Day Recheck" : "Routine LAP Schedule",
+          calc: `Day 7 gain above birth weight = +${gain} g (Meets ${t.sex === "boy" ? "+200 g boy" : "+100 g girl"} cutoff).`,
+          lead: "ASHA + AWW + CGHA",
+          actions: t.feedingHard
+            ? ["Mother reports feeding is hard → instant YELLOW even with adequate weight (p. 20)!", "Watch one full feed, fix positioning/latch, screen for illness, fill BF form, repeat weight in 2–3 days."]
+            : ["Praise the family warmly!", "Continue exclusive breastfeeding on demand (>=12×/24 hr).", "Update Cuedwell + paper LAP card + WHO growth chart; continue to Day 10 routine visit."],
+          moNote: "Excellent early trajectory; reinforce exclusive breastfeeding and avoid pre-lacteals or bottles."
+        };
+      }
+
+      if (t.checkpoint === "d10") {
+        const gain = cw - d7w;
+        if (gain < 100) {
+          return {
+            stage: "ORANGE",
+            title: "1st ESCALATION (Day 10) — Gain Since Day 7 < 100 g",
+            tier: "1st Escalation → Refer to Master Trainer / Facilitator",
+            calc: `Gain since Day 7 = ${gain >= 0 ? "+" : ""}${gain} g (Day 10 cutoff: >= +100 g since Day 7; p. 19).`,
+            lead: "ANM / MLHP + ASHA + CGHA → Escalate to Master Trainer / Facilitator",
+            actions: [
+              "Review feeding technique: show cross-cradle hold & breastfeeding latching tutorials.",
+              "Check carefully for newborn illness / danger signs.",
+              "Follow up strictly after 2 days (trigger Day 12 Escalation Visit).",
+              "1st Escalation: Refer to Master Trainer / Facilitator if weight gain remains poor."
+            ],
+            moNote: "Average expected neonatal gain after Day 7 is ~20–30 g/day (~60–90 g over 3 days). <100 g signals close lactation coaching and a mandatory 48-hour recheck."
+          };
+        }
+        return {
+          stage: t.feedingHard ? "YELLOW" : "GREEN",
+          title: t.feedingHard ? "YELLOW — Feeding Difficulty Reported" : "GREEN — Adequate Gain at Day 10",
+          tier: t.feedingHard ? "Same-Visit Observation" : "Routine LAP Schedule (Skip Day 12 Escalation Visit)",
+          calc: `Gain since Day 7 = +${gain} g (Meets >= +100 g Day 10 cutoff).`,
+          lead: "ANM / MLHP + ASHA + CGHA",
+          actions: ["Praise family, reinforce exclusive breastfeeding, update Cuedwell & LAP card.", "Next routine visit: Day 14 (Day 12 escalation visit is NOT required unless faltering appears)."],
+          moNote: "Gain >=33 g/day since Day 7 confirms effective milk transfer."
+        };
+      }
+
+      if (t.checkpoint === "d12") {
+        const gain = cw - d7w;
+        if (gain < 150) {
+          return {
+            stage: "ORANGE",
+            title: "2nd ESCALATION (Day 12) — Gain Since Day 7 < 150 g",
+            tier: "2nd Escalation → Refer to Trained Staff Nurse (SN) at PNC",
+            calc: `Gain since Day 7 = ${gain >= 0 ? "+" : ""}${gain} g (Day 12 cutoff: >= +150 g since Day 7; p. 19).`,
+            lead: "ASHA + AWW + Lady Supervisor + Master Trainer → Refer to Trained SN at PNC",
+            actions: [
+              "Assess feeding and health thoroughly; screen for danger signs.",
+              "Observe a full feed and counsel on latching; show cross-cradle, latching & physical methods to increase breast milk tutorials.",
+              "2nd Escalation: Refer to Trained Staff Nurse (SN) at PNC for further evaluation.",
+              "Recheck strictly in 2 days (Day 14)."
+            ],
+            moNote: "At Day 12, persistent velocity <30 g/day warrants skilled lactation evaluation (tongue-tie, maternal engorgement/inverted nipples, or subclinical neonatal sepsis/jaundice)."
+          };
+        }
+        return {
+          stage: "GREEN",
+          title: "GREEN — Catch-Up Gain Achieved by Day 12",
+          tier: "Continue Monitoring to Day 14",
+          calc: `Gain since Day 7 = +${gain} g (Meets >= +150 g Day 12 cutoff).`,
+          lead: "Village Team + Supervisors",
+          actions: ["Reinforce breastfeeding confidence, update Cuedwell & LAP card, verify total gain at Day 14."],
+          moNote: "Confirmed catch-up >=30 g/day."
+        };
+      }
+
+      if (t.checkpoint === "d14") {
+        const gain = cw - bw;
+        if (gain < 500) {
+          return {
+            stage: "RED",
+            title: "3rd ESCALATION (Day 14) — Immediate PHC / Medical Officer Referral",
+            tier: "3rd Escalation → Refer to PHC / Medical Officer IMMEDIATELY",
+            calc: `Total gain since birth = ${gain >= 0 ? "+" : ""}${gain} g (Day 14 cutoff: >= +500 g above birth weight; p. 19).`,
+            lead: "ASHA → Immediate Referral to PHC / Medical Officer",
+            actions: [
+              "Show poor-weight-gain tutorials.",
+              "Rule out newborn illness / sepsis / dehydration / jaundice.",
+              "3rd Escalation: Refer to PHC / Medical Officer IMMEDIATELY.",
+              "Update Cuedwell & paper LAP card and accompany/track referral completion."
+            ],
+            moNote: "MO Clinical Synthesis: Because +500 g over 14 days is a high-sensitivity state screening bar (exceeding typical 14-day regain for healthy term infants), evaluate actual birth-weight regain, daily velocity since Day 7, urine output (>=6 wet diapers/day), hydration, sepsis signs, and direct latch before declaring pathological failure to thrive."
+          };
+        }
+        return {
+          stage: "GREEN",
+          title: "GREEN — Meets Day 14 Total Gain Threshold",
+          tier: "Routine LAP Schedule",
+          calc: `Total gain since birth = +${gain} g (Meets >= +500 g Day 14 cutoff).`,
+          lead: "ASHA",
+          actions: ["Record weight AND recumbent length, plot WHO chart with mother, continue to Day 21."],
+          moNote: "Robust neonatal weight gain."
+        };
+      }
+
+      if (t.checkpoint === "p6" || t.checkpoint === "p10" || t.checkpoint === "p14") {
+        const cutMap = { p6: { wk: "6th Week (Penta-1)", kg: 4.5 }, p10: { wk: "10th Week (Penta-2)", kg: 5.0 }, p14: { wk: "14th Week (Penta-3)", kg: 5.5 } };
+        const cfg = cutMap[t.checkpoint];
+        if (wkg < cfg.kg) {
+          return {
+            stage: "ORANGE",
+            title: `Penta Alert (${cfg.wk}) — Weight Below ${cfg.kg.toFixed(1)} kg Cutoff`,
+            tier: "Alternate-Day Visits or 24–48 hr Transit Home until >=30 g/day + Referral to SN/PHC/MO",
+            calc: `Current weight = ${wkg.toFixed(2)} kg (Mission cutoff at ${cfg.wk}: < ${cfg.kg.toFixed(1)} kg; p. 19).`,
+            lead: "ANM + ASHA + AWW → Escalate to Trained SN / PHC / Medical Officer",
+            actions: [
+              "Visit every alternate day (OR admit to transit home for 24–48 hours for intensive breastfeeding support) until baby gains at least 30 g/day.",
+              "Show physical methods to increase breast milk supply and poor-weight-gain tutorials.",
+              "Refer to Trained SN / PHC / Medical Officer if growth remains inadequate.",
+              "Complete scheduled Penta immunization + post-immunization care counseling & Early Stimulation by AWW."
+            ],
+            moNote: "Important MO Nuance: Low-birth-weight or preterm infants may weigh <4.5 / <5.0 / <5.5 kg at Weeks 6/10/14 despite tracking steadily upward along their own WHO percentile. Verify daily velocity (>=30 g/day) and WHO Z-score slope before diagnosing acute faltering."
+          };
+        }
+        return {
+          stage: "GREEN",
+          title: `GREEN — Meets ${cfg.wk} Weight Cutoff`,
+          tier: "Routine LAP Schedule",
+          calc: `Current weight = ${wkg.toFixed(2)} kg (Meets >= ${cfg.kg.toFixed(1)} kg cutoff).`,
+          lead: "ANM + ASHA + AWW",
+          actions: ["Praise family, record weight + recumbent length, give Penta immunization + Early Stimulation counseling by AWW, update Cuedwell & LAP card."],
+          moNote: "Weight meets programmatic milestone; inspect WHO curve continuity."
+        };
+      }
+
+      // General 0-24m Traffic Light
+      if (t.repeatNoImprove || t.persistentWeek || t.recurringIllness) {
+        return {
+          stage: "ORANGE",
+          title: "ORANGE — Persistent Faltering (Cluster Mentor Circle)",
+          tier: "Supervisory Joint Household Visit + Daily Follow-Up Plan",
+          calc: "Persistent faltering: weight still not improving at 2–3 day repeat visit, poor growth ~1 week, or recurring illness (p. 20).",
+          lead: "MLHP / ANM / ASHA Facilitator + Lady Supervisor + Master Trainer (Support: ASHA + AWW + CGHA)",
+          actions: [
+            "Conduct joint household visit with Cluster Mentor circle.",
+            "Perform clinical assessment + repeat breastfeeding assessment + complementary feeding review (if >6 months).",
+            "Counsel family on 8 food groups, frequency, consistency, home-made powders, and cutting junk food.",
+            "Supervisory review + establish a DAILY follow-up plan (escalate to RED / Pillar 5 Rescue if faltering continues)."
+          ],
+          moNote: "Screen for occult UTI, persistent diarrhea, tuberculosis exposure, anemia, or household food insecurity requiring Pillar 5 VO activation."
+        };
+      }
+      if (t.feedingHard) {
+        return {
+          stage: "YELLOW",
+          title: "YELLOW — Early Faltering",
+          tier: "Same-Visit Action + Repeat Weight in 2–3 Days",
+          calc: "Weight gain slowing, trajectory dropping (Cuedwell flag), or mother reports feeding is hard (p. 20).",
+          lead: "ASHA + AWW + CGHA",
+          actions: [
+            "Watch one full feed & fill BF form (or inspect meal thickness if >=6m).",
+            "Fix positioning & latch, check feeding frequency, check maternal confidence & milk transfer.",
+            "Screen for illness (fever, diarrhea, vomiting).",
+            "Counsel on food groups, consistency, home-made powders & cutting junk food.",
+            "Repeat weight strictly in 2–3 days."
+          ],
+          moNote: "Early community intervention prevents progression to ORANGE/RED."
+        };
+      }
+      return {
+        stage: "GREEN",
+        title: "GREEN — Growing Well",
+        tier: "Routine LAP Schedule",
+        calc: "Expected weight gain, feeding going well, no danger signs (p. 20).",
+        lead: "ASHA + AWW + CGHA",
+        actions: ["Praise the family, continue advised feeding, reinforce key messages, complete LAP & update Cuedwell, continue routine schedule."],
+        moNote: "Healthy trajectory maintained."
+      };
+    }
+
+    function renderEscalation() {
+      const t = S.triage;
+      const res = evaluateTriage();
+      const isPenta = t.checkpoint === "p6" || t.checkpoint === "p10" || t.checkpoint === "p14";
+      const isD7D14 = t.checkpoint === "d7" || t.checkpoint === "d14";
+      const isD10D12 = t.checkpoint === "d10" || t.checkpoint === "d12";
+
+      return `
+        <section class="card hero-card">
+          <h1 class="hero-title">🚦 Interactive Escalation & Traffic-Light Triage Simulator</h1>
+          <p class="subtitle">Enter newborn or infant measurements to compute the exact Mission 1000 Days escalation tier, Traffic Light stage, required field actions, and lead cadre (Guidebook pp. 19–20).</p>
+          <div class="btn-row">
+            <span style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">Quick Presets:</span>
+            <button type="button" class="btn btn-sm" data-preset="d7boy">Day 7 Boy (+120 g)</button>
+            <button type="button" class="btn btn-sm" data-preset="d10slow">Day 10 (+70 g since D7)</button>
+            <button type="button" class="btn btn-sm" data-preset="d14red">Day 14 (+420 g total)</button>
+            <button type="button" class="btn btn-sm" data-preset="p10low">Week 10 Penta (4.7 kg)</button>
+            <button type="button" class="btn btn-sm" data-preset="redsam">9m Persistent → RED Rescue</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="form-grid">
+            <div class="field">
+              <label for="tr-cp">Visit Checkpoint</label>
+              <select id="tr-cp" data-tr="checkpoint">
+                <option value="d7" ${t.checkpoint==="d7"?"selected":""}>Day 7 Home Visit (vs Birth Weight)</option>
+                <option value="d10" ${t.checkpoint==="d10"?"selected":""}>Day 10 Home Visit (vs Day 7 Weight)</option>
+                <option value="d12" ${t.checkpoint==="d12"?"selected":""}>Day 12 Escalation Visit (vs Day 7 Weight)</option>
+                <option value="d14" ${t.checkpoint==="d14"?"selected":""}>Day 14 Home Visit (Total vs Birth Weight)</option>
+                <option value="p6" ${t.checkpoint==="p6"?"selected":""}>Week 6 Penta-1 Facility Visit (<4.5 kg)</option>
+                <option value="p10" ${t.checkpoint==="p10"?"selected":""}>Week 10 Penta-2 Facility Visit (<5.0 kg)</option>
+                <option value="p14" ${t.checkpoint==="p14"?"selected":""}>Week 14 Penta-3 Facility Visit (<5.5 kg)</option>
+                <option value="general" ${t.checkpoint==="general"?"selected":""}>General 0–24 Months Traffic Light</option>
+              </select>
+            </div>
+            ${t.checkpoint === "d7" ? `
+              <div class="field">
+                <label for="tr-sex">Baby Sex (Day 7 is sex-specific)</label>
+                <select id="tr-sex" data-tr="sex">
+                  <option value="boy" ${t.sex==="boy"?"selected":""}>Baby Boy (Cutoff: <200 g)</option>
+                  <option value="girl" ${t.sex==="girl"?"selected":""}>Baby Girl (Cutoff: <100 g)</option>
+                </select>
+              </div>
+            ` : ""}
+            ${isD7D14 ? `
+              <div class="field">
+                <label for="tr-bw">Birth Weight (grams)</label>
+                <input type="number" id="tr-bw" data-tr="birthWeight" value="${t.birthWeight}" min="800" max="5500" step="10" />
+              </div>
+            ` : ""}
+            ${isD10D12 ? `
+              <div class="field">
+                <label for="tr-d7w">Day 7 Weight (grams)</label>
+                <input type="number" id="tr-d7w" data-tr="day7Weight" value="${t.day7Weight}" min="800" max="6000" step="10" />
+              </div>
+            ` : ""}
+            ${(isD7D14 || isD10D12) ? `
+              <div class="field">
+                <label for="tr-cw">Today's Weight (grams)</label>
+                <input type="number" id="tr-cw" data-tr="currentWeight" value="${t.currentWeight}" min="800" max="7000" step="10" />
+              </div>
+            ` : ""}
+            ${isPenta ? `
+              <div class="field">
+                <label for="tr-wkg">Today's Weight (kg)</label>
+                <input type="number" id="tr-wkg" data-tr="weightKg" value="${t.weightKg}" min="1.5" max="12" step="0.1" />
+              </div>
+            ` : ""}
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13.5px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-tr-bool="feedingHard" ${t.feedingHard?"checked":""} /> Weight slowing / Mother reports feeding is hard (YELLOW)</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-tr-bool="repeatNoImprove" ${t.repeatNoImprove?"checked":""} /> No improvement at 2–3 day repeat visit (ORANGE)</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-tr-bool="recurringIllness" ${t.recurringIllness?"checked":""} /> Recurring illness / poor growth ~1 week (ORANGE)</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--red);font-weight:600;"><input type="checkbox" data-tr-bool="severeOrSam" ${t.severeOrSam?"checked":""} /> SAM / MAM / SUW / MUW / Severe illness / Rescue criteria (RED)</label>
+          </div>
+
+          <div class="triage-banner tl-${res.stage}" role="region" aria-label="Triage decision output">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2 style="margin:0;font-size:21px;">${res.stage === "GREEN" ? "🟢" : res.stage === "YELLOW" ? "🟡" : res.stage === "ORANGE" ? "🟠" : "🔴"} ${esc(res.title)}</h2>
+              <span class="pill" style="background:#fff;"><strong>Tier:</strong> ${esc(res.tier)}</span>
+            </div>
+            <p style="margin:8px 0 6px;font-weight:600;">${esc(res.calc)}</p>
+            <p style="margin:0 0 10px;"><strong>Lead & Support Cadre:</strong> ${esc(res.lead)}</p>
+            <strong>Required Field Actions:</strong>
+            <ul style="padding-left:20px;margin:6px 0 0;">
+              ${res.actions.map(a => `<li style="margin-bottom:4px;">${esc(a)}</li>`).join("")}
+            </ul>
+            <div class="callout callout-evidence" style="margin:12px 0 0;background:#fff;">
+              <div class="callout-title">🩺 Clinical / Medical Officer Interpretation (Level 3)</div>
+              <div style="font-size:13.5px;">${esc(res.moNote)}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 style="margin-top:0;">📐 Calculator Provenance, Validation & Clinical Limitations</h3>
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th>Source</th><td>${esc(TOOLS.escalationMeta.source)}</td></tr>
+                <tr><th>Population</th><td>${esc(TOOLS.escalationMeta.population)}</td></tr>
+                <tr><th>Variables & Units</th><td>${esc(TOOLS.escalationMeta.variables)} · ${esc(TOOLS.escalationMeta.units)}</td></tr>
+                <tr><th>Limitations & Clinical Nuance</th><td>${esc(TOOLS.escalationMeta.limitations)}</td></tr>
+                <tr><th>Version / Verified</th><td>${esc(TOOLS.escalationMeta.version)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    // ===== TAB 4: ROLE-FILTERED LAP VISIT PLANNER =====
+    function renderLapPlanner() {
+      const filtered = TOOLS.lapVisits.filter(v => {
+        if (S.lapCadre !== "ALL" && !v.cadres.includes(S.lapCadre)) return false;
+        if (S.lapPhase !== "ALL" && !v.phase.startsWith(S.lapPhase)) return false;
+        if (S.lapOnlySpecial && !v.isHandover && !v.isEscalationOnly) return false;
+        return true;
+      });
+
+      const totalTasks = filtered.reduce((acc, v) => acc + v.tasks.length, 0);
+      const doneTasks = filtered.reduce((acc, v) => acc + v.tasks.filter((_, ti) => S.lapChecked[v.id + "_" + ti]).length, 0);
+
+      return `
+        <section class="card hero-card">
+          <h1 class="hero-title">📅 Role-Filtered LAP Visit Planner (Pregnancy → 24 Months)</h1>
+          <p class="subtitle">Filter all 33 Learning Action Protocol checkpoints and handovers by your exact cadre to plan home visits, pack equipment, and tick off tasks (Guidebook pp. 9–17).</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            ${TOOLS.fiveVisitSteps.map(st => `
+              <span class="pill saffron"><strong>${st.num}.</strong> ${esc(st.title)}</span>
+            `).join("")}
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="form-grid" style="align-items:end;">
+            <div class="field">
+              <label for="lap-cadre">Filter by Cadre / Role</label>
+              <select id="lap-cadre">
+                ${TOOLS.cadres.map(c => `<option value="${c.id}" ${S.lapCadre===c.id?"selected":""}>${esc(c.label)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="lap-phase">Filter by Phase</label>
+              <select id="lap-phase">
+                <option value="ALL" ${S.lapPhase==="ALL"?"selected":""}>All 3 Phases (Pregnancy → 24m)</option>
+                <option value="A." ${S.lapPhase==="A."?"selected":""}>Phase A: Pregnancy (Months 1–9)</option>
+                <option value="B." ${S.lapPhase==="B."?"selected":""}>Phase B: Birth to 5.5 Months</option>
+                <option value="C." ${S.lapPhase==="C."?"selected":""}>Phase C: Complementary Feeding (6–24m)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:6px;">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer;">
+                <input type="checkbox" id="lap-special" ${S.lapOnlySpecial?"checked":""} /> Handovers & Escalations Only
+              </label>
+              <span class="pill green">✓ ${doneTasks}/${totalTasks} Tasks Checked</span>
+            </div>
+          </div>
+        </section>
+
+        ${filtered.map(v => `
+          <section class="card" style="${v.isHandover ? "border-left:6px solid var(--navy);background:#F8F9FF;" : v.isEscalationOnly ? "border-left:6px solid var(--red);background:#FFF8F7;" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+              <div>
+                <span class="pill ${v.isHandover ? "navy" : v.isEscalationOnly ? "red" : "saffron"}">${esc(v.phase)}</span>
+                <h3 style="margin:6px 0 2px;font-size:18px;">${esc(v.stage)}</h3>
+                <div style="font-size:13px;color:var(--ink-muted);">${esc(v.setting)} · <strong>Joint Team:</strong> ${esc(v.teamLabel)}</div>
+              </div>
+              <span class="pill">Guidebook p. ${v.page}</span>
+            </div>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+              ${v.tasks.map((tk, ti) => {
+                const key = v.id + "_" + ti;
+                const chk = !!S.lapChecked[key];
+                return `
+                  <label style="display:flex;align-items:flex-start;gap:8px;padding:6px 9px;border-radius:7px;background:${chk ? "var(--green-soft)" : "var(--paper)"};cursor:pointer;font-size:14px;">
+                    <input type="checkbox" data-lap-chk="${key}" ${chk ? "checked" : ""} style="margin-top:3px;" />
+                    <span style="${chk ? "text-decoration:line-through;color:var(--ink-muted);" : ""}">${esc(tk)}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `).join("")}
+      `;
+    }
+
+    // ===== TAB 5: PROGRESSIVE CASES & INTERACTIVE SKILLS LAB =====
+    function renderCasesAndLab() {
+      let body = "";
+      if (S.casesSubtab === "branching") {
+        const c = CASES.find(x => x.id === S.activeCaseId) || CASES[0];
+        if (!S.cases[c.id]) S.cases[c.id] = { answers: {}, reflection: "" };
+        const cs = S.cases[c.id];
+        const answeredCount = Object.keys(cs.answers).length;
+        const maxStage = Math.min(answeredCount + 1, c.stages.length);
+        const totalScore = c.stages.reduce((acc, st) => {
+          const picked = cs.answers[st.stageNum];
+          return acc + (picked !== undefined ? st.options[picked].score : 0);
+        }, 0);
+        const maxScore = c.stages.length * 2;
+        const finished = answeredCount >= c.stages.length;
+
+        body = `
+          <div class="btn-row" style="margin-top:0;margin-bottom:14px;">
+            ${CASES.map(x => {
+              const xcs = S.cases[x.id] || { answers: {} };
+              const done = Object.keys(xcs.answers).length >= x.stages.length;
+              return `<button type="button" class="btn btn-sm ${x.id === c.id ? "btn-primary" : ""}" data-select-case="${x.id}">${done ? "✓ " : ""}${esc(x.title.split(":")[0])}</button>`;
+            }).join("")}
+          </div>
+
+          <section class="card hero-card">
+            <div class="pill-row">
+              <span class="pill saffron">${esc(c.badge)}</span>
+              <span class="pill">⏱ ~${c.estMin} min</span>
+              <span class="pill navy">INACSL Standard: Prebrief → Progressive Decisions → Debrief</span>
+            </div>
+            <h2 style="margin:6px 0;">${esc(c.title)}</h2>
+            <div class="callout callout-hook" style="margin-bottom:0;">
+              <div class="callout-title">📋 Simulation Prebrief</div>
+              <p style="margin:4px 0;"><strong>Setting:</strong> ${esc(c.prebrief.setting)}</p>
+              <p style="margin:4px 0;"><strong>Case Context:</strong> ${esc(c.prebrief.patient)}</p>
+              <p style="margin:4px 0;"><strong>Your Role:</strong> ${esc(c.prebrief.role)}</p>
+              <p style="margin:4px 0 0;"><strong>Mapped Objectives:</strong> ${c.prebrief.objectives.map(o => `<span class="pill" style="margin-right:4px;">${esc(o)}</span>`).join("")}</p>
+            </div>
+            ${answeredCount > 0 ? `<div class="btn-row"><button type="button" class="btn btn-sm" data-reset-case="${c.id}">↺ Restart Case</button></div>` : ""}
+          </section>
+
+          ${c.stages.slice(0, maxStage).map(st => {
+            const picked = cs.answers[st.stageNum];
+            const bestIdx = st.options.reduce((b, o, i, arr) => o.score > arr[b].score ? i : b, 0);
+            return `
+              <section class="card">
+                <div style="font-size:12px;font-weight:700;color:var(--saffron-text);">STAGE ${st.stageNum} OF ${c.stages.length}</div>
+                <div class="mcq-stem">${esc(st.prompt)}</div>
+                <div class="opt-list">
+                  ${st.options.map((o, oi) => {
+                    let cls = "opt-btn";
+                    if (picked !== undefined) {
+                      if (oi === bestIdx) cls += " correct";
+                      else if (picked === oi) cls += " wrong";
+                    }
+                    return `
+                      <button type="button" class="${cls}" data-case-id="${c.id}" data-case-stage="${st.stageNum}" data-opt="${oi}" ${picked !== undefined ? "disabled" : ""}>
+                        <span class="opt-letter">${String.fromCharCode(65+oi)}</span>
+                        <span>${esc(o.text)}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+                ${picked !== undefined ? `
+                  <div class="rationale-box">
+                    <strong>${st.options[picked].score === 2 ? "✅ Best Clinical / Field Decision (+2 pts):" : "❌ Debrief Coaching (0 pts):"}</strong>
+                    ${esc(st.options[picked].feedback)}
+                  </div>
+                ` : ""}
+              </section>
+            `;
+          }).join("")}
+
+          ${finished ? `
+            <section class="card" style="border:2px solid var(--green);background:#F5FBF5;">
+              <h3 style="margin-top:0;color:var(--green);">🎓 Structured Simulation Debrief — Score: ${totalScore}/${maxScore} (${Math.round(totalScore/maxScore*100)}%)</h3>
+              <ul style="padding-left:20px;">
+                ${c.debrief.keyLessons.map(l => `<li style="margin-bottom:6px;">${esc(l)}</li>`).join("")}
+              </ul>
+              <div class="field" style="margin-top:12px;">
+                <label for="case-refl">Personal Field Reflection: ${esc(c.debrief.reflectionPrompt)}</label>
+                <textarea id="case-refl" rows="3" data-case-refl="${c.id}" placeholder="Write your field reflection note here (saved locally in your analytics)...">${esc(cs.reflection || "")}</textarea>
+              </div>
+            </section>
+          ` : ""}
+        `;
+      } else if (S.casesSubtab === "plate") {
+        const picked = S.plateSelected || [];
+        const proteinCount = TOOLS.foodGroups.filter(g => g.isProtein && picked.includes(g.id)).length;
+        const hasBF = picked.includes("fg1");
+        body = `
+          <section class="card">
+            <h2 style="margin-top:0;">🍲 8-Food-Group Daily Plate Builder (6–24 Months · Guidebook p. 26)</h2>
+            <p style="margin-top:0;color:var(--ink-muted);">Click the food groups fed to a child today to check dietary diversity, protein coverage, and missing groups.</p>
+            <div class="plate-grid">
+              ${TOOLS.foodGroups.map(g => {
+                const isOn = picked.includes(g.id);
+                return `
+                  <button type="button" class="food-card ${isOn ? "picked" : ""}" data-toggle-fg="${g.id}" aria-pressed="${isOn}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <strong style="font-size:15px;">${g.emoji} ${g.num}. ${esc(g.name)}</strong>
+                      <span>${isOn ? "✅" : "➕"}</span>
+                    </div>
+                    <div style="font-size:12.5px;color:var(--ink-muted);margin-top:5px;">${esc(g.examples)}</div>
+                    <div style="font-size:11.5px;margin-top:5px;font-weight:600;color:${g.isProtein ? "var(--saffron-text)" : "var(--ink-muted)"};">${g.isProtein ? "★ Daily Protein Source · " : ""}${esc(g.role)}</div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            <div class="callout ${picked.length >= 6 && proteinCount >= 2 && hasBF ? "callout-pearl" : "callout-hook"}" style="margin-top:14px;">
+              <div class="callout-title">Plate Score: ${picked.length}/8 Food Groups Selected · ${proteinCount}/4 Protein Groups · ${hasBF ? "Breastmilk Included ✓" : "Add Breastmilk!"}</div>
+              <div>
+                ${picked.length === 8
+                  ? "🏆 Complete 8/8 Mission 1000 Days daily diversity! Ensure thick age-appropriate consistency, zero salt (<1 yr), zero sugar/jaggery (<2 yr), and zero packaged junk."
+                  : `Missing today: ${TOOLS.foodGroups.filter(g => !picked.includes(g.id)).map(g => g.name).join(", ")}. Tip: Adding 1 mashed egg daily is highlighted on p. 28 as one of the best and cheapest proteins!`}
+              </div>
+            </div>
+          </section>
+        `;
+      } else if (S.casesSubtab === "play") {
+        const band = TOOLS.playBands[S.playBandIdx] || TOOLS.playBands[0];
+        body = `
+          <section class="card">
+            <h2 style="margin-top:0;">🧸 Early Stimulation: Caregiver's 3 Acts & Age-Band Play Selector (pp. 29–30)</h2>
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div class="callout callout-hook" style="margin:0;"><div class="callout-title">❤️ LOVE</div><div style="font-size:13.5px;">Eye contact, smile, hug, kiss, caress, cuddle, hold baby close.</div></div>
+              <div class="callout callout-pearl" style="margin:0;"><div class="callout-title">🗣️ TALK</div><div style="font-size:13.5px;">Imitate babbling, name gestures & objects, talk & sing from Day 1.</div></div>
+              <div class="callout callout-evidence" style="margin:0;"><div class="callout-title">🎲 PLAY</div><div style="font-size:13.5px;">Sensory & imaginative play with household items — fathers matter daily!</div></div>
+            </div>
+            <div class="btn-row" style="margin-bottom:14px;">
+              ${TOOLS.playBands.map((b, bi) => `
+                <button type="button" class="btn ${bi === S.playBandIdx ? "btn-primary" : ""}" data-play-band="${bi}">${esc(b.band)}</button>
+              `).join("")}
+            </div>
+            <p><strong>Developmental Focus (${esc(band.band)}):</strong> ${esc(band.focus)}</p>
+            <div class="grid-2">
+              ${band.games.map(g => `
+                <div class="stat-box" style="background:#fff;border:2px solid var(--saffron);">
+                  <h3 style="margin:0 0 6px;color:var(--saffron-text);">✨ ${esc(g.name)}</h3>
+                  <p style="margin:0 0 6px;font-size:14px;"><strong>How to play:</strong> ${esc(g.how)}</p>
+                  <p style="margin:0 0 6px;font-size:13.5px;"><strong>Brain benefit:</strong> ${esc(g.benefit)}</p>
+                  <p style="margin:0;font-size:12.5px;color:var(--ink-muted);"><strong>Household items:</strong> ${esc(g.items)} (p. ${g.page})</p>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        `;
+      } else if (S.casesSubtab === "cuedwell") {
+        body = `
+          <section class="card">
+            <h2 style="margin-top:0;">📱 Cuedwell Offline-Mode & Form Selection Drill (pp. 35–36)</h2>
+            <p style="margin-top:0;color:var(--ink-muted);">Practice the 4 real-world digital workflow decisions every frontline worker must master before going to the field.</p>
+            ${TOOLS.cuedwellDrill.map((d, idx) => {
+              const ans = S.cuedwellAnswers[d.id];
+              return `
+                <div class="mcq-card">
+                  <div style="font-size:12px;font-weight:700;color:var(--saffron-text);">DRILL ${idx+1} · ${esc(d.scenario)}</div>
+                  <div class="mcq-stem">${esc(d.question)}</div>
+                  <div class="opt-list">
+                    ${d.options.map((opt, oi) => {
+                      let cls = "opt-btn";
+                      if (ans !== undefined) {
+                        if (oi === d.correctIndex) cls += " correct";
+                        else if (ans === oi) cls += " wrong";
+                      }
+                      return `
+                        <button type="button" class="${cls}" data-cd-id="${d.id}" data-opt="${oi}">
+                          <span class="opt-letter">${String.fromCharCode(65+oi)}</span>
+                          <span>${esc(opt)}</span>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                  ${ans !== undefined ? `<div class="rationale-box"><strong>${ans === d.correctIndex ? "✅ Spot On!" : "❌ Review Rule:"}</strong> ${esc(d.feedback)}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </section>
+        `;
+      } else {
+        const stages = ["ALL", "Pregnancy", "0-6m", "6-24m", "Early Stimulation", "General"];
+        const posters = TOOLS.iecPosters.filter(p => S.iecStageFilter === "ALL" || p.stage === S.iecStageFilter);
+        body = `
+          <section class="card">
+            <h2 style="margin-top:0;">🗂️ 20 Official Mission 1000 Days IEC Posters — Stage Matcher (p. 38)</h2>
+            <p style="margin-top:0;color:var(--ink-muted);">Pick today's visit stage to choose the exact 2–3 picture-based posters to hold up while counseling.</p>
+            <div class="btn-row" style="margin-bottom:14px;">
+              ${stages.map(st => `<button type="button" class="btn btn-sm ${S.iecStageFilter === st ? "btn-primary" : ""}" data-iec-stage="${st}">${st === "ALL" ? "All 20 Posters" : st}</button>`).join("")}
+            </div>
+            <div class="grid-2">
+              ${posters.map((p, i) => `
+                <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;">
+                  <span><strong>${i+1}.</strong> ${esc(p.title)}</span>
+                  <span class="pill saffron">${esc(p.stage)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        `;
+      }
+
+      return `
+        <div class="subtabs">
+          <button type="button" class="subtab-btn ${S.casesSubtab==="branching"?"active":""}" data-cases-sub="branching">🎭 3 Progressive Branching Cases</button>
+          <button type="button" class="subtab-btn ${S.casesSubtab==="plate"?"active":""}" data-cases-sub="plate">🍲 8-Food-Group Plate Builder</button>
+          <button type="button" class="subtab-btn ${S.casesSubtab==="play"?"active":""}" data-cases-sub="play">🧸 Age-Band Play Selector</button>
+          <button type="button" class="subtab-btn ${S.casesSubtab==="cuedwell"?"active":""}" data-cases-sub="cuedwell">📱 Cuedwell Offline Drill</button>
+          <button type="button" class="subtab-btn ${S.casesSubtab==="iec"?"active":""}" data-cases-sub="iec">🗂️ 20 IEC Poster Matcher</button>
+        </div>
+        ${body}
+      `;
+    }
+
+    // ===== TAB 6: 3D ACTIVE-RECALL FLASHCARDS =====
+    function getFilteredFlashcards() {
+      const f = S.flashcards;
+      return ASS.flashcards.filter(c => {
+        if (f.unitFilter !== "ALL" && String(c.unit) !== String(f.unitFilter)) return false;
+        if (f.depthFilter !== "ALL" && String(c.depth) !== String(f.depthFilter)) return false;
+        if (f.queueFilter === "review" && f.status[c.id] !== "review") return false;
+        if (f.queueFilter === "unmastered" && f.status[c.id] === "mastered") return false;
+        return true;
+      });
+    }
+
+    function renderFlashcards() {
+      const f = S.flashcards;
+      const list = getFilteredFlashcards();
+      if (f.index >= list.length) f.index = 0;
+      const cur = list[f.index];
+      const masteredN = Object.values(f.status).filter(v => v === "mastered").length;
+      const reviewN = Object.values(f.status).filter(v => v === "review").length;
+
+      return `
+        <section class="card hero-card">
+          <h1 class="hero-title">🃏 3D Active-Recall Flashcards (56 High-Yield Cards)</h1>
+          <p class="subtitle">Keyboard shortcuts: <code>Space</code> Flip · <code>← / →</code> Prev / Next · <code>1</code> Needs Review · <code>2</code> Mastered. Companion Anki deck saved in <code>anki_mission_1000_days_deck.tsv</code>.</p>
+          <div class="pill-row">
+            <span class="pill green">✓ Mastered: ${masteredN}/${ASS.flashcards.length}</span>
+            <span class="pill red">🔁 Needs Review: ${reviewN}</span>
+            <span class="pill">Showing: ${list.length} cards</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="field">
+              <label for="fc-unit">Filter by Unit</label>
+              <select id="fc-unit">
+                <option value="ALL" ${f.unitFilter==="ALL"?"selected":""}>All 7 Units (56 cards)</option>
+                ${UNITS.map(u => `<option value="${u.num}" ${String(f.unitFilter)===String(u.num)?"selected":""}>Unit ${u.num}: ${esc(u.title)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="fc-depth">Filter by Depth</label>
+              <select id="fc-depth">
+                <option value="ALL" ${f.depthFilter==="ALL"?"selected":""}>All Depths (L1–L3)</option>
+                <option value="1" ${String(f.depthFilter)==="1"?"selected":""}>Level 1 · Frontline Essentials</option>
+                <option value="2" ${String(f.depthFilter)==="2"?"selected":""}>Level 2 · Trainer & Supervisor</option>
+                <option value="3" ${String(f.depthFilter)==="3"?"selected":""}>Level 3 · Medical Officer / Evidence</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fc-queue">Spaced-Review Queue</label>
+              <select id="fc-queue">
+                <option value="ALL" ${f.queueFilter==="ALL"?"selected":""}>All Matching Cards</option>
+                <option value="unmastered" ${f.queueFilter==="unmastered"?"selected":""}>Not Yet Mastered</option>
+                <option value="review" ${f.queueFilter==="review"?"selected":""}>Flagged 'Needs Review' Only</option>
+              </select>
+            </div>
+          </div>
+
+          ${cur ? `
+            <div class="fc-stage">
+              <div class="fc-card ${f.flipped ? "flipped" : ""}" id="fc-flip-box" role="button" tabindex="0" aria-label="Flashcard — press Space or click to flip">
+                <div class="fc-face">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="pill saffron">Unit ${cur.unit} · ${esc(cur.category)}</span>
+                    <span class="pill">Card ${f.index + 1} / ${list.length} · p. ${cur.page}</span>
+                  </div>
+                  <div style="font-size:20px;font-weight:700;text-align:center;padding:18px 8px;font-family:'Source Serif 4',Georgia,serif;">${esc(cur.front)}</div>
+                  <div style="text-align:center;font-size:12.5px;color:var(--ink-muted);">Click card or press <code>Space</code> to reveal answer</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span class="pill green">Answer · Level ${cur.depth}</span>
+                    <span class="pill">Guidebook p. ${cur.page}</span>
+                  </div>
+                  <div style="font-size:16px;line-height:1.6;white-space:pre-line;padding:12px 6px;">${esc(cur.back)}</div>
+                  <div style="text-align:center;font-size:12px;color:var(--ink-muted);">Rate recall below: <code>1</code> Needs Review · <code>2</code> Mastered</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="justify-content:center;margin-top:18px;">
+              <button type="button" class="btn" id="fc-prev">← Prev</button>
+              <button type="button" class="btn" id="fc-flip-btn">🔄 Flip</button>
+              <button type="button" class="btn" id="fc-mark-review" style="border-color:var(--red);color:var(--red);">🔁 1 · Needs Review</button>
+              <button type="button" class="btn btn-green" id="fc-mark-master">✓ 2 · Mastered</button>
+              <button type="button" class="btn" id="fc-next">Next →</button>
+            </div>
+          ` : `
+            <div class="callout callout-pearl">
+              <div class="callout-title">🎉 Queue Complete!</div>
+              <div>No cards remain in this filter. Switch the Spaced-Review Queue back to "All Matching Cards" to review again.</div>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // ===== TAB 7: POST-TEST, VISUAL SPOTTER & CERTIFICATE =====
+    function renderPostTest() {
+      let body = "";
+      if (S.postSubtab === "exam") {
+        const pt = S.posttest;
+        const unitBreakdown = UNITS.map(u => {
+          const preQ = ASS.pretest.find(q => q.unitId === u.id);
+          const preOk = S.pretest.submitted ? (S.pretest.answers[preQ.id] === preQ.correctIndex ? "1/1 (100%)" : "0/1 (0%)") : "—";
+          const postQs = ASS.posttest.filter(q => q.unitId === u.id);
+          const postOk = pt.submitted ? postQs.filter(q => pt.answers[q.id] === q.correctIndex).length : 0;
+          return { u, preOk, postOk, postPct: Math.round(postOk / postQs.length * 100) };
+        });
+
+        body = `
+          <section class="card hero-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2 style="margin:0;">📝 Final Summative Post-Test (14 Blind MCQs · 2 per Unit)</h2>
+                <p style="margin:4px 0 0;color:var(--ink-muted);font-size:14px;">Score ≥ 80% (12/14) to unlock your verified Mission 1000 Days Completion Certificate and compare Pre-Test vs Post-Test mastery.</p>
+              </div>
+              ${pt.submitted ? `<button type="button" class="btn btn-sm" id="btn-reset-posttest">↺ Retake Post-Test</button>` : ""}
+            </div>
+            ${pt.submitted ? `
+              <div class="callout ${pt.pct >= 80 ? "callout-pearl" : "callout-remediate"}" style="margin-top:12px;">
+                <div class="callout-title">Summative Score: ${pt.score}/14 (${pt.pct}%) — ${pt.pct >= 80 ? "🏆 PASSED! Certificate Unlocked" : "Review missed units below and retry"}</div>
+                ${pt.pct >= 80 ? `<button type="button" class="btn btn-green btn-sm" style="margin-top:8px;" data-post-sub="cert">🎓 Open Printable Mastery Certificate →</button>` : ""}
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Unit</th><th>Pre-Test Baseline</th><th>Post-Test Score</th><th>Unit Mastery Status</th></tr></thead>
+                  <tbody>
+                    ${unitBreakdown.map(r => `
+                      <tr>
+                        <td><strong>Unit ${r.u.num}:</strong> ${esc(r.u.title)}</td>
+                        <td>${r.preOk}</td>
+                        <td><strong>${r.postOk}/2 (${r.postPct}%)</strong></td>
+                        <td><span class="unit-status-badge ${getUnitStatus(r.u.id).cls}">${getUnitStatus(r.u.id).label}</span></td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            ` : ""}
+          </section>
+
+          ${ASS.posttest.map((q, idx) => {
+            const chosen = pt.answers[q.id];
+            return `
+              <div class="mcq-card">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;">
+                  <span style="font-weight:700;color:var(--saffron-text);">Post-Q${idx+1} · Unit ${q.unitId.slice(1)} (${q.objId} · ${q.bloom} / ${q.miller})</span>
+                  <span class="pill">Guidebook ${esc(q.sourcePage)}</span>
+                </div>
+                <div class="mcq-stem">${esc(q.stem)}</div>
+                <div class="opt-list">
+                  ${q.options.map((opt, oi) => {
+                    let cls = "opt-btn";
+                    if (pt.submitted) {
+                      if (oi === q.correctIndex) cls += " correct";
+                      else if (chosen === oi) cls += " wrong";
+                    } else if (chosen === oi) cls += " selected";
+                    return `
+                      <button type="button" class="${cls}" data-post-q="${q.id}" data-opt="${oi}" ${pt.submitted ? "disabled" : ""}>
+                        <span class="opt-letter">${String.fromCharCode(65+oi)}</span>
+                        <span>${esc(opt)}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+                ${pt.submitted ? `
+                  <div class="rationale-box">
+                    <strong>Option-by-Option Rationales:</strong>
+                    ${q.rationales.map((r, ri) => `<div class="rationale-item"><strong>${String.fromCharCode(65+ri)}:</strong> ${esc(r)}</div>`).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+
+          ${!pt.submitted ? `<button type="button" class="btn btn-primary" id="btn-submit-posttest">Submit Summative Post-Test</button>` : ""}
+        `;
+      } else if (S.postSubtab === "spotter") {
+        const items = TOOLS.spotterItems.filter(it => S.spotterUnit === "ALL" || String(it.unit) === String(S.spotterUnit));
+        body = `
+          <section class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h2 style="margin:0;">🖼️ Clinical & Field Visual Spotter (19 Guidebook Figures)</h2>
+                <p style="margin:4px 0 0;font-size:13.5px;color:var(--ink-muted);">Toggle <strong>Spotter Self-Test Mode</strong> to blur titles & expert answers until clicked. Click any image to zoom full-screen.</p>
+              </div>
+              <label style="display:flex;align-items:center;gap:7px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="spotter-toggle" ${S.spotterSelfTest ? "checked" : ""} /> Spotter Self-Test Mode (Blur Answers)
+              </label>
+            </div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-sm ${S.spotterUnit==="ALL"?"btn-primary":""}" data-spot-u="ALL">All 19 Figures</button>
+              ${UNITS.map(u => `<button type="button" class="btn btn-sm ${String(S.spotterUnit)===String(u.num)?"btn-primary":""}" data-spot-u="${u.num}">Unit ${u.num}</button>`).join("")}
+            </div>
+          </section>
+
+          <div class="spotter-grid">
+            ${items.map(it => {
+              const rev = !S.spotterSelfTest || !!S.spotterRevealed[it.id];
+              return `
+                <article class="figure-card" style="margin:0;display:flex;flex-direction:column;">
+                  <div class="figure-img-wrap" data-lightbox-src="${esc(it.src)}" data-lightbox-cap="${esc(it.title)} (p. ${it.page})">
+                    <img src="${esc(it.src)}" alt="${esc(it.alt)}" loading="lazy" style="max-height:220px;" />
+                  </div>
+                  <div class="figure-body" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+                    <div>
+                      <div class="pill-row" style="margin-top:0;"><span class="pill saffron">Unit ${it.unit}</span><span class="pill">p. ${it.page}</span></div>
+                      <h3 style="margin:6px 0;font-size:16px;" class="${rev ? "" : "spotter-blur"}">${esc(it.title)}</h3>
+                      <p style="font-size:13.5px;margin:4px 0 8px;"><strong>Spotter Prompt:</strong> ${esc(it.prompt)}</p>
+                      <div style="font-size:13px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px;" class="${rev ? "" : "spotter-blur"}">
+                        <strong>Answer:</strong> ${esc(it.answer)}
+                      </div>
+                    </div>
+                    ${S.spotterSelfTest ? `
+                      <button type="button" class="btn btn-sm" style="margin-top:10px;width:100%;" data-spot-rev="${it.id}">${rev ? "🙈 Hide Answer" : "👁 Reveal Answer"}</button>
+                    ` : ""}
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else {
+        const mCount = countMasteredUnits();
+        const qualified = S.posttest.pct >= 80 || mCount === UNITS.length;
+        const c = S.certificate;
+        const ev = S.evaluation;
+        const today = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+
+        body = `
+          <section class="card no-print">
+            <h2 style="margin-top:0;">🎓 Printable Mastery Certificate & Module Evaluation</h2>
+            <p style="margin-top:0;font-size:14px;color:var(--ink-muted);">Enter your details below. Mastery status updates automatically when you pass the Post-Test (≥80%) or master all 7 units.</p>
+            <div class="form-grid">
+              <div class="field"><label for="cert-name">Learner Full Name</label><input id="cert-name" data-cert="learnerName" value="${esc(c.learnerName)}" placeholder="e.g., Dr. / Ms. / Mr. Full Name" /></div>
+              <div class="field"><label for="cert-cadre">Cadre / Role</label><input id="cert-cadre" data-cert="cadre" value="${esc(c.cadre)}" /></div>
+              <div class="field"><label for="cert-dist">District / Block / Institution</label><input id="cert-dist" data-cert="district" value="${esc(c.district)}" /></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print / Save Certificate as PDF</button>
+              <button type="button" class="btn" id="btn-export-json-2">⬇ Download Learner Analytics JSON</button>
+            </div>
+          </section>
+
+          <section class="cert-frame">
+            <div style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-muted);font-weight:700;">Mission 1000 · Interactive Self-Paced Learning Module</div>
+            <h2>Certificate of ${qualified ? "Competency & Mastery" : "Participation (In Progress)"}</h2>
+            <p style="margin:8px 0;font-size:15px;">This certifies that</p>
+            <div class="serif" style="font-size:28px;font-weight:700;color:var(--ink);border-bottom:2px solid var(--saffron);display:inline-block;padding:2px 24px;margin:4px 0 8px;">
+              ${esc(c.learnerName || "[Enter Learner Name Above]")}
+            </div>
+            <div style="font-size:14px;color:var(--ink-muted);margin-bottom:14px;">${esc(c.cadre)} · ${esc(c.district)}</div>
+            <p style="max-width:640px;margin:0 auto 14px;font-size:15px;">
+              has completed the interactive self-directed, self-paced, remediable training module
+              <strong>Mission 1000</strong> (<em>Meghalaya Chief Minister's Mission 1000 Days — Orientation & Clinical Facilitation Curriculum</em>) at <strong>${esc(I18N.depths[S.depth].name)}</strong>.
+            </p>
+            <div class="pill-row" style="justify-content:center;">
+              <span class="pill green">Units Mastered: ${mCount}/7</span>
+              <span class="pill saffron">Pre-Test: ${S.pretest.submitted ? S.pretest.score + "/7" : "N/A"}</span>
+              <span class="pill navy">Summative Post-Test: ${S.posttest.submitted ? S.posttest.score + "/14 (" + S.posttest.pct + "%)" : "Pending"}</span>
+              <span class="pill">Date: ${today}</span>
+            </div>
+            <p style="font-size:11.5px;color:var(--ink-muted);margin:16px 0 0;">${esc(I18N.disclaimer)}</p>
+          </section>
+
+          <section class="card no-print">
+            <h3 style="margin-top:0;">📣 Module Evaluation (Continuous Quality Improvement)</h3>
+            ${ev.submitted ? `<div class="callout callout-pearl"><div class="callout-title">✓ Thank you! Your evaluation is recorded in your exportable Learner Analytics JSON.</div></div>` : ""}
+            <div class="form-grid">
+              <div class="field"><label for="ev-clarity">Clarity of 7 Units (1–5)</label><input type="number" id="ev-clarity" data-ev="clarity" min="1" max="5" value="${ev.clarity}" /></div>
+              <div class="field"><label for="ev-use">Practical Field Usefulness (1–5)</label><input type="number" id="ev-use" data-ev="usefulness" min="1" max="5" value="${ev.usefulness}" /></div>
+              <div class="field"><label for="ev-conf">Confidence Gain in Escalation & Counseling (1–5)</label><input type="number" id="ev-conf" data-ev="confidenceGain" min="1" max="5" value="${ev.confidenceGain}" /></div>
+              <div class="field"><label for="ev-depth">3-Depth Toggle Value (1–5)</label><input type="number" id="ev-depth" data-ev="depthFit" min="1" max="5" value="${ev.depthFit}" /></div>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label for="ev-comments">Suggestions to improve Mission 1000 Days (e.g., Khasi/Garo terms, field edge cases)</label>
+              <textarea id="ev-comments" rows="2" data-ev="comments">${esc(ev.comments)}</textarea>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-submit-eval">Save Module Evaluation</button>
+            </div>
+          </section>
+        `;
+      }
+
+      return `
+        <div class="subtabs no-print">
+          <button type="button" class="subtab-btn ${S.postSubtab==="exam"?"active":""}" data-post-sub="exam">📝 14-Item Summative Post-Test</button>
+          <button type="button" class="subtab-btn ${S.postSubtab==="spotter"?"active":""}" data-post-sub="spotter">🖼️ 19-Figure Visual Spotter</button>
+          <button type="button" class="subtab-btn ${S.postSubtab==="cert"?"active":""}" data-post-sub="cert">🎓 Certificate & Evaluation</button>
+        </div>
+        ${body}
+      `;
+    }
+
+    // ===== MASTER RENDER =====
+    function render(scrollTop = false) {
+      save();
+      renderChrome();
+      const main = document.getElementById("main-content");
+      if (S.activeTab === "overview") main.innerHTML = renderOverview();
+      else if (S.activeTab === "units") main.innerHTML = renderUnit();
+      else if (S.activeTab === "escalation") main.innerHTML = renderEscalation();
+      else if (S.activeTab === "lap") main.innerHTML = renderLapPlanner();
+      else if (S.activeTab === "cases") main.innerHTML = renderCasesAndLab();
+      else if (S.activeTab === "flashcards") main.innerHTML = renderFlashcards();
+      else if (S.activeTab === "posttest") main.innerHTML = renderPostTest();
+      if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ===== DRAWER & LIGHTBOX HELPERS =====
+    function setDrawer(open) {
+      document.getElementById("sidebar-drawer").classList.toggle("open", open);
+      document.getElementById("drawer-backdrop").classList.toggle("open", open);
+      document.getElementById("open-drawer-btn").setAttribute("aria-expanded", String(open));
+    }
+    function openLightbox(src, cap) {
+      document.getElementById("lb-img").src = src;
+      document.getElementById("lb-img").alt = cap;
+      document.getElementById("lb-caption").textContent = cap;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+    function exportAnalytics() {
+      const payload = {
+        module: "Mission 1000 Days",
+        exportedAt: new Date().toISOString(),
+        summary: {
+          unitsMastered: countMasteredUnits(),
+          pretestScore: S.pretest.submitted ? `${S.pretest.score}/7` : null,
+          posttestScore: S.posttest.submitted ? `${S.posttest.score}/14 (${S.posttest.pct}%)` : null,
+          flashcardsMastered: Object.values(S.flashcards.status).filter(v => v === "mastered").length
+        },
+        state: S
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mission_1000_days_analytics_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ===== EVENT DELEGATION =====
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest("button, [data-lightbox-src], #fc-flip-box");
+      if (!t) return;
+
+      if (t.id === "open-drawer-btn" || t.id === "mob-more-btn") { setDrawer(true); return; }
+      if (t.id === "close-drawer-btn") { setDrawer(false); return; }
+      if (t.id === "lb-close") { closeLightbox(); return; }
+      if (t.id === "btn-export-json" || t.id === "btn-export-json-2") { exportAnalytics(); return; }
+
+      if (t.dataset.lightboxSrc) { openLightbox(t.dataset.lightboxSrc, t.dataset.lightboxCap || ""); return; }
+
+      if (t.dataset.depth) { S.depth = Number(t.dataset.depth); render(false); return; }
+      if (t.dataset.tab) { S.activeTab = t.dataset.tab; setDrawer(false); render(true); return; }
+      if (t.dataset.gotoUnit) { S.activeTab = "units"; S.activeUnit = t.dataset.gotoUnit; setDrawer(false); render(true); return; }
+
+      // Pre-test
+      if (t.dataset.preQ) { S.pretest.answers[t.dataset.preQ] = Number(t.dataset.opt); render(false); return; }
+      if (t.id === "btn-submit-pretest") {
+        let sc = 0; const prio = [];
+        ASS.pretest.forEach(q => {
+          if (S.pretest.answers[q.id] === q.correctIndex) sc++;
+          else prio.push(q.unitId);
+        });
+        S.pretest.score = sc; S.pretest.priorityUnits = prio; S.pretest.submitted = true;
+        render(false); return;
+      }
+      if (t.id === "btn-reset-pretest") {
+        S.pretest = { submitted: false, answers: {}, score: 0, priorityUnits: [] };
+        render(false); return;
+      }
+
+      // Inline retrieval check
+      if (t.dataset.inlineU) { S.inlineChecks[t.dataset.inlineU] = Number(t.dataset.opt); render(false); return; }
+
+      // Unit Mastery Quiz
+      if (t.dataset.uquizU) {
+        const uq = getUnitState(t.dataset.uquizU);
+        uq.answers[t.dataset.uquizQ] = Number(t.dataset.opt);
+        render(false); return;
+      }
+      if (t.dataset.confU) {
+        const uq = getUnitState(t.dataset.confU);
+        uq.confidences[t.dataset.confQ] = t.dataset.conf;
+        render(false); return;
+      }
+      if (t.dataset.submitUquiz) {
+        const uid = t.dataset.submitUquiz;
+        const uq = getUnitState(uid);
+        const qs = ASS.unitMastery[uid];
+        let sc = 0; const missedSet = new Set(); const hc = [];
+        qs.forEach(q => {
+          const ans = uq.answers[q.id];
+          const conf = uq.confidences[q.id] || "medium";
+          if (ans === q.correctIndex) sc++;
+          else {
+            missedSet.add(q.objId);
+            if (conf === "high") hc.push(q.objId);
+          }
+        });
+        uq.score = sc; uq.pct = Math.round(sc / qs.length * 100);
+        uq.passed = uq.pct >= I18N.masteryThreshold;
+        uq.missedObjs = Array.from(missedSet);
+        uq.highConfErrors = hc;
+        uq.submitted = true;
+        render(false); return;
+      }
+      if (t.dataset.resetUquiz) {
+        delete S.unitQuiz[t.dataset.resetUquiz];
+        render(false); return;
+      }
+
+      // Remediation Retry Question
+      if (t.dataset.remU) {
+        const uid = t.dataset.remU;
+        const oid = t.dataset.remO;
+        const opt = Number(t.dataset.opt);
+        const u = UNITS.find(x => x.id === uid);
+        const uq = getUnitState(uid);
+        uq.retryAnswers[oid] = opt;
+        if (opt === u.remediation[oid].retryQuestion.correctIndex) {
+          uq.remediatedObjs[oid] = true;
+        }
+        render(false); return;
+      }
+
+      // Escalation Presets
+      if (t.dataset.preset) {
+        const p = t.dataset.preset;
+        S.triage = { checkpoint: "d7", sex: "boy", birthWeight: 2900, day7Weight: 3020, currentWeight: 3020, weightKg: 4.7, feedingHard: false, repeatNoImprove: false, persistentWeek: false, recurringIllness: false, severeOrSam: false };
+        if (p === "d7boy") { S.triage.checkpoint = "d7"; S.triage.sex = "boy"; S.triage.birthWeight = 2900; S.triage.currentWeight = 3020; }
+        if (p === "d10slow") { S.triage.checkpoint = "d10"; S.triage.day7Weight = 3020; S.triage.currentWeight = 3090; }
+        if (p === "d14red") { S.triage.checkpoint = "d14"; S.triage.birthWeight = 2900; S.triage.currentWeight = 3320; }
+        if (p === "p10low") { S.triage.checkpoint = "p10"; S.triage.weightKg = 4.7; }
+        if (p === "redsam") { S.triage.checkpoint = "general"; S.triage.repeatNoImprove = true; S.triage.severeOrSam = true; }
+        render(false); return;
+      }
+
+      // Cases & Skills Lab
+      if (t.dataset.casesSub) { S.casesSubtab = t.dataset.casesSub; render(false); return; }
+      if (t.dataset.selectCase) { S.activeCaseId = t.dataset.selectCase; render(false); return; }
+      if (t.dataset.caseId) {
+        const cid = t.dataset.caseId;
+        if (!S.cases[cid]) S.cases[cid] = { answers: {}, reflection: "" };
+        S.cases[cid].answers[Number(t.dataset.caseStage)] = Number(t.dataset.opt);
+        render(false); return;
+      }
+      if (t.dataset.resetCase) { delete S.cases[t.dataset.resetCase]; render(false); return; }
+      if (t.dataset.toggleFg) {
+        const id = t.dataset.toggleFg;
+        const i = S.plateSelected.indexOf(id);
+        if (i >= 0) S.plateSelected.splice(i, 1); else S.plateSelected.push(id);
+        render(false); return;
+      }
+      if (t.dataset.playBand !== undefined) { S.playBandIdx = Number(t.dataset.playBand); render(false); return; }
+      if (t.dataset.cdId) { S.cuedwellAnswers[t.dataset.cdId] = Number(t.dataset.opt); render(false); return; }
+      if (t.dataset.iecStage) { S.iecStageFilter = t.dataset.iecStage; render(false); return; }
+
+      // Flashcards
+      if (t.id === "fc-flip-box" || t.id === "fc-flip-btn") { S.flashcards.flipped = !S.flashcards.flipped; render(false); return; }
+      if (t.id === "fc-prev") {
+        const n = getFilteredFlashcards().length;
+        if (n) S.flashcards.index = (S.flashcards.index - 1 + n) % n;
+        S.flashcards.flipped = false; render(false); return;
+      }
+      if (t.id === "fc-next") {
+        const n = getFilteredFlashcards().length;
+        if (n) S.flashcards.index = (S.flashcards.index + 1) % n;
+        S.flashcards.flipped = false; render(false); return;
+      }
+      if (t.id === "fc-mark-review" || t.id === "fc-mark-master") {
+        const list = getFilteredFlashcards();
+        const cur = list[S.flashcards.index];
+        if (cur) {
+          S.flashcards.status[cur.id] = t.id === "fc-mark-master" ? "mastered" : "review";
+          const nextList = getFilteredFlashcards();
+          if (nextList.length) S.flashcards.index = (S.flashcards.index + 1) % nextList.length;
+          S.flashcards.flipped = false;
+        }
+        render(false); return;
+      }
+
+      // Post-test, Spotter & Certificate
+      if (t.dataset.postSub) { S.postSubtab = t.dataset.postSub; render(false); return; }
+      if (t.dataset.postQ) { S.posttest.answers[t.dataset.postQ] = Number(t.dataset.opt); render(false); return; }
+      if (t.id === "btn-submit-posttest") {
+        let sc = 0;
+        ASS.posttest.forEach(q => { if (S.posttest.answers[q.id] === q.correctIndex) sc++; });
+        S.posttest.score = sc; S.posttest.pct = Math.round(sc / ASS.posttest.length * 100); S.posttest.submitted = true;
+        render(false); return;
+      }
+      if (t.id === "btn-reset-posttest") { S.posttest = { submitted: false, answers: {}, score: 0, pct: 0 }; render(false); return; }
+      if (t.dataset.spotU) { S.spotterUnit = t.dataset.spotU; render(false); return; }
+      if (t.dataset.spotRev) { S.spotterRevealed[t.dataset.spotRev] = !S.spotterRevealed[t.dataset.spotRev]; render(false); return; }
+      if (t.id === "btn-submit-eval") { S.evaluation.submitted = true; render(false); return; }
+      if (t.id === "btn-reset-all") {
+        if (confirm("Reset all saved Mission 1000 Days progress, quizzes, flashcards, and reflections?")) {
+          localStorage.removeItem(STORAGE_KEY);
+          S = defaultState();
+          render(true);
+        }
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      const el = e.target;
+      if (el.dataset.tr) { S.triage[el.dataset.tr] = el.type === "number" ? Number(el.value) : el.value; render(false); return; }
+      if (el.dataset.trBool) { S.triage[el.dataset.trBool] = el.checked; render(false); return; }
+      if (el.id === "lap-cadre") { S.lapCadre = el.value; render(false); return; }
+      if (el.id === "lap-phase") { S.lapPhase = el.value; render(false); return; }
+      if (el.id === "lap-special") { S.lapOnlySpecial = el.checked; render(false); return; }
+      if (el.dataset.lapChk) { S.lapChecked[el.dataset.lapChk] = el.checked; render(false); return; }
+      if (el.id === "fc-unit") { S.flashcards.unitFilter = el.value; S.flashcards.index = 0; S.flashcards.flipped = false; render(false); return; }
+      if (el.id === "fc-depth") { S.flashcards.depthFilter = el.value; S.flashcards.index = 0; S.flashcards.flipped = false; render(false); return; }
+      if (el.id === "fc-queue") { S.flashcards.queueFilter = el.value; S.flashcards.index = 0; S.flashcards.flipped = false; render(false); return; }
+      if (el.id === "spotter-toggle") { S.spotterSelfTest = el.checked; render(false); return; }
+      if (el.id === "input-import-json" && el.files && el.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            S = Object.assign(defaultState(), data.state || data);
+            render(true);
+            alert("Progress imported cleanly!");
+          } catch (err) { alert("Could not parse JSON progress file."); }
+        };
+        reader.readAsText(el.files[0]);
+      }
+    });
+
+    document.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el.dataset.cert) { S.certificate[el.dataset.cert] = el.value; save(); return; }
+      if (el.dataset.ev) { S.evaluation[el.dataset.ev] = el.type === "number" ? Number(el.value) : el.value; save(); return; }
+      if (el.dataset.caseRefl) {
+        if (!S.cases[el.dataset.caseRefl]) S.cases[el.dataset.caseRefl] = { answers: {}, reflection: "" };
+        S.cases[el.dataset.caseRefl].reflection = el.value; save(); return;
+      }
+      if (el.dataset.tr && el.type === "number") { S.triage[el.dataset.tr] = Number(el.value); render(false); return; }
+    });
+
+    document.getElementById("drawer-backdrop").addEventListener("click", () => setDrawer(false));
+    document.getElementById("lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") closeLightbox(); });
+
+    // Keyboard shortcuts (Escape for modals, Flashcard navigation)
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeLightbox(); setDrawer(false); return; }
+      if (S.activeTab !== "flashcards") return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.code === "Space") { e.preventDefault(); S.flashcards.flipped = !S.flashcards.flipped; render(false); }
+      else if (e.key === "ArrowRight") { document.getElementById("fc-next")?.click(); }
+      else if (e.key === "ArrowLeft") { document.getElementById("fc-prev")?.click(); }
+      else if (e.key === "1") { document.getElementById("fc-mark-review")?.click(); }
+      else if (e.key === "2") { document.getElementById("fc-mark-master")?.click(); }
+    });
+
+    render(false);
+  })();
+  </script>
+</body>
+</html>
